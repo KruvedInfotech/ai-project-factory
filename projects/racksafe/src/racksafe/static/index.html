@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RackSafe — bay capacity desk</title>
+  <style>
+    :root {
+      --ink: #221c16;
+      --paper: #efe6d6;
+      --board: #d8c9ae;
+      --tape: #e0a106;
+      --rust: #b3401a;
+      --ok: #2f6b4f;
+      --warn: #9a6b12;
+      --line: rgba(34, 28, 22, 0.18);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(34, 28, 22, 0.04), transparent 180px),
+        repeating-linear-gradient(0deg, transparent 0 19px, rgba(34,28,22,0.05) 19px 20px),
+        var(--paper);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      padding: 28px 32px 18px;
+      border-bottom: 3px solid var(--ink);
+    }
+    header h1 {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 28px;
+      margin: 0;
+    }
+    header p { margin: 6px 0 0; max-width: 54ch; }
+    .stamp {
+      border: 2px solid var(--rust);
+      color: var(--rust);
+      padding: 8px 12px;
+      font-family: ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 12px;
+      transform: rotate(3deg);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(340px, 460px) 1fr;
+      gap: 24px;
+      padding: 24px 32px 48px;
+    }
+    section {
+      background: rgba(255, 252, 245, 0.72);
+      border: 1px solid var(--line);
+      padding: 16px;
+    }
+    h2 {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0 0 12px;
+    }
+    label { display: block; font-size: 13px; margin: 10px 0 4px; }
+    select, input, button {
+      font: inherit;
+      color: inherit;
+    }
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--ink);
+      background: #fffaf0;
+      padding: 8px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .checks { display: flex; gap: 16px; margin: 12px 0; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+    th, td { border-bottom: 1px solid var(--line); padding: 5px 3px; text-align: left; }
+    td input { width: 100%; padding: 4px; min-width: 0; }
+    .level {
+      border: 1px solid var(--line);
+      padding: 10px;
+      margin: 10px 0;
+      background: #fffaf0;
+    }
+    .level-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+      font-family: ui-monospace, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button {
+      border: 2px solid var(--ink);
+      background: var(--tape);
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.ghost { background: transparent; }
+    button:hover { filter: brightness(1.05); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      padding: 10px;
+      background: #fffaf0;
+    }
+    .stat b { display: block; font-size: 22px; font-family: ui-monospace, monospace; }
+    .stat.bad b { color: var(--rust); }
+    .stat.good b { color: var(--ok); }
+    .stat.warn b { color: var(--warn); }
+    canvas {
+      width: 100%;
+      height: 520px;
+      border: 1px solid var(--ink);
+      background:
+        radial-gradient(circle at 30% 20%, rgba(224,161,6,0.12), transparent 40%),
+        #2a241d;
+    }
+    .notes { margin-top: 12px; font-family: ui-monospace, monospace; font-size: 13px; }
+    .notes li { margin: 4px 0; }
+    .error { color: var(--rust); min-height: 1.2em; margin: 8px 0 0; }
+    .tiny { font-size: 12px; opacity: 0.8; }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; padding: 16px; }
+      header { padding: 20px 16px; flex-direction: column; align-items: start; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>RackSafe</h1>
+      <p>Check a selective-rack bay before you hang another beam. Beam pair and upright frame fail separately; floor pallets sit on the slab.</p>
+    </div>
+    <div class="stamp">Dock copy · not an engineer stamp</div>
+  </header>
+  <main>
+    <section>
+      <h2>Bay</h2>
+      <label for="example">Load example</label>
+      <select id="example"><option value="">Choose…</option></select>
+      <div class="row">
+        <div>
+          <label for="bayId">Bay id</label>
+          <input id="bayId" type="text" value="A-12" />
+        </div>
+        <div>
+          <label for="palletsPer">Pallets / level</label>
+          <select id="palletsPer">
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+          </select>
+        </div>
+      </div>
+      <label for="beam">Beam pair</label>
+      <select id="beam"></select>
+      <label for="frame">Upright frame</label>
+      <select id="frame"></select>
+      <div class="row3">
+        <div>
+          <label for="lift">Lift clear (mm)</label>
+          <input id="lift" type="number" min="0" value="150" />
+        </div>
+        <div>
+          <label for="sprinkler">Sprinkler (mm)</label>
+          <input id="sprinkler" type="number" min="0" value="457" />
+        </div>
+        <div>
+          <label for="overhang">Max overhang (mm)</label>
+          <input id="overhang" type="number" min="0" value="76" />
+        </div>
+      </div>
+      <div class="checks">
+        <label><input id="turn" type="checkbox" checked /> Allow turn on the beam</label>
+      </div>
+      <div class="actions">
+        <button type="button" class="ghost" id="addLevel">Add level</button>
+        <button type="button" id="check">Check bay</button>
+      </div>
+      <div id="levels"></div>
+      <div class="actions">
+        <button type="button" class="ghost" id="addLevelBottom">Add level</button>
+        <button type="button" id="checkBottom">Check bay</button>
+      </div>
+      <p class="error" id="error"></p>
+      <p class="tiny" id="rule"></p>
+    </section>
+    <section>
+      <h2>Elevation</h2>
+      <div class="stats">
+        <div class="stat" id="statStatus"><span>Status</span><b>—</b></div>
+        <div class="stat" id="statBeam"><span>Worst beam</span><b>—</b></div>
+        <div class="stat" id="statFrame"><span>Frame</span><b>—</b></div>
+        <div class="stat" id="statGap"><span>Unbraced</span><b>—</b></div>
+      </div>
+      <canvas id="view" width="1100" height="720" aria-label="Rack bay elevation"></canvas>
+      <ul class="notes" id="notes"></ul>
+    </section>
+  </main>
+  <script>
+    const colors = ["#e0a106", "#d97b46", "#6f8f72", "#c45c4a", "#7a90b4", "#b08968", "#d6c25b"];
+    const levelsEl = document.getElementById("levels");
+    const beam = document.getElementById("beam");
+    const frame = document.getElementById("frame");
+    const example = document.getElementById("example");
+    const error = document.getElementById("error");
+    let levelCount = 0;
+
+    function addLevel(level = {}) {
+      levelCount += 1;
+      const wrap = document.createElement("div");
+      wrap.className = "level";
+      wrap.innerHTML = `
+        <div class="level-head">
+          <span>Level</span>
+          <button type="button" class="ghost" data-remove>Remove</button>
+        </div>
+        <div class="row3">
+          <div>
+            <label>Id</label>
+            <input data-k="id" value="${level.id || "L" + levelCount}" />
+          </div>
+          <div>
+            <label>Beam height (mm)</label>
+            <input data-k="beam_height_mm" type="number" value="${level.beam_height_mm ?? 200}" />
+          </div>
+          <div>
+            <label>On floor</label>
+            <select data-k="on_floor">
+              <option value="no">Beam</option>
+              <option value="yes"${level.on_floor ? " selected" : ""}>Slab</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>SKU</th><th>Face</th><th>Depth</th><th>H</th><th>kg</th><th>Qty</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="actions">
+          <button type="button" class="ghost" data-add-pallet>Add pallet</button>
+        </div>
+      `;
+      levelsEl.appendChild(wrap);
+      wrap.querySelector("[data-remove]").onclick = () => wrap.remove();
+      wrap.querySelector("[data-add-pallet]").onclick = () => addPallet(wrap);
+      const pallets = level.pallets || [];
+      if (pallets.length) pallets.forEach(p => addPallet(wrap, p));
+      else addPallet(wrap, { sku: "GMA-A", face_mm: 1016, depth_mm: 1219, height_mm: 900, weight_kg: 400, quantity: 2 });
+    }
+
+    function addPallet(levelWrap, pallet = {}) {
+      const tr = document.createElement("tr");
+      const fields = [
+        ["sku", pallet.sku || ""],
+        ["face_mm", pallet.face_mm ?? ""],
+        ["depth_mm", pallet.depth_mm ?? ""],
+        ["height_mm", pallet.height_mm ?? ""],
+        ["weight_kg", pallet.weight_kg ?? ""],
+        ["quantity", pallet.quantity ?? 1],
+      ];
+      tr.innerHTML = fields.map(([k, v]) => `<td><input data-p="${k}" value="${v}" /></td>`).join("");
+      levelWrap.querySelector("tbody").appendChild(tr);
+    }
+
+    function readLevels() {
+      return [...levelsEl.querySelectorAll(".level")].map(wrap => {
+        const get = k => wrap.querySelector(`[data-k="${k}"]`).value;
+        const pallets = [...wrap.querySelectorAll("tbody tr")].map(tr => {
+          const val = k => tr.querySelector(`[data-p="${k}"]`).value;
+          return {
+            sku: val("sku").trim(),
+            face_mm: Number(val("face_mm")),
+            depth_mm: Number(val("depth_mm")),
+            height_mm: Number(val("height_mm")),
+            weight_kg: Number(val("weight_kg")),
+            quantity: Number(val("quantity") || 1),
+          };
+        }).filter(p => p.sku);
+        return {
+          id: get("id").trim(),
+          beam_height_mm: Number(get("beam_height_mm")),
+          on_floor: get("on_floor") === "yes",
+          pallets,
+        };
+      });
+    }
+
+    function payload() {
+      return {
+        bay: {
+          id: document.getElementById("bayId").value.trim(),
+          beam_preset: beam.value,
+          frame_preset: frame.value,
+          pallets_per_level: Number(document.getElementById("palletsPer").value),
+          lift_clearance_mm: Number(document.getElementById("lift").value),
+          sprinkler_clearance_mm: Number(document.getElementById("sprinkler").value),
+          max_overhang_mm: Number(document.getElementById("overhang").value),
+          allow_turn: document.getElementById("turn").checked,
+        },
+        levels: readLevels(),
+      };
+    }
+
+    function applyExample(data) {
+      const b = data.bay || {};
+      document.getElementById("bayId").value = b.id || "A-12";
+      if (b.beam_preset) beam.value = b.beam_preset;
+      if (b.frame_preset) frame.value = b.frame_preset;
+      document.getElementById("palletsPer").value = String(b.pallets_per_level || 2);
+      document.getElementById("lift").value = b.lift_clearance_mm ?? 150;
+      document.getElementById("sprinkler").value = b.sprinkler_clearance_mm ?? 457;
+      document.getElementById("overhang").value = b.max_overhang_mm ?? 76;
+      document.getElementById("turn").checked = b.allow_turn !== false;
+      levelsEl.innerHTML = "";
+      levelCount = 0;
+      (data.levels || []).forEach(addLevel);
+    }
+
+    async function boot() {
+      const presets = await (await fetch("/api/presets")).json();
+      document.getElementById("rule").textContent = presets.rule || "";
+      presets.beams.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.name} · ${p.capacity_kg} kg/pair`;
+        beam.appendChild(opt);
+      });
+      presets.frames.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.name} · ${p.capacity_kg} kg`;
+        frame.appendChild(opt);
+      });
+      beam.value = "beam_96_4p5";
+      frame.value = "frame_192_42";
+      const examples = await (await fetch("/api/examples")).json();
+      examples.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name.replace(".json", "").replaceAll("-", " ");
+        example.appendChild(opt);
+      });
+      addLevel({ id: "L1", beam_height_mm: 180 });
+      addLevel({
+        id: "L2",
+        beam_height_mm: 1400,
+        pallets: [{ sku: "GMA-B", face_mm: 1016, depth_mm: 1219, height_mm: 900, weight_kg: 400, quantity: 2 }],
+      });
+      addLevel({
+        id: "L3",
+        beam_height_mm: 2620,
+        pallets: [{ sku: "GMA-C", face_mm: 1016, depth_mm: 1219, height_mm: 900, weight_kg: 400, quantity: 2 }],
+      });
+      await runCheck();
+    }
+
+    async function runCheck() {
+      error.textContent = "";
+      const res = await fetch("/api/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload()),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        error.textContent = data.error || "Check failed";
+        return;
+      }
+      renderStats(data);
+      draw(data);
+      const notes = document.getElementById("notes");
+      const items = [
+        ...(data.notes || []),
+        ...((data.levels || []).flatMap(l => (l.notes || []).map(n => l.id + ": " + n))),
+      ];
+      notes.innerHTML = items.length
+        ? items.map(n => `<li>${n}</li>`).join("")
+        : "<li>Bay is inside beam, frame, and geometry ratings.</li>";
+    }
+
+    example.addEventListener("change", async () => {
+      if (!example.value) return;
+      const data = await (await fetch("/api/examples/" + example.value)).json();
+      applyExample(data);
+      await runCheck();
+    });
+    document.getElementById("addLevel").onclick = () => addLevel();
+    document.getElementById("addLevelBottom").onclick = () => addLevel();
+    document.getElementById("check").onclick = () => runCheck();
+    document.getElementById("checkBottom").onclick = () => runCheck();
+
+    function tone(status) {
+      if (status === "fail") return "bad";
+      if (status === "warn") return "warn";
+      if (status === "ok") return "good";
+      return "";
+    }
+
+    function renderStats(data) {
+      const set = (id, value, cls) => {
+        const el = document.getElementById(id);
+        el.className = "stat " + (cls || "");
+        el.querySelector("b").textContent = value;
+      };
+      set("statStatus", String(data.status || "—").toUpperCase(), tone(data.status));
+      set("statBeam", Math.round((data.worst_beam_util || 0) * 100) + "%", data.worst_beam_util >= 1 ? "bad" : data.worst_beam_util >= 0.9 ? "warn" : "good");
+      set("statFrame", Math.round((data.frame_util || 0) * 100) + "%", data.frame_util >= 1 ? "bad" : data.frame_util >= 0.9 ? "warn" : "good");
+      set("statGap", data.frame_spacing_mm + " mm", data.frame_spacing_factor < 1 ? "warn" : "");
+    }
+
+    function draw(data) {
+      const canvas = document.getElementById("view");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const fr = data.frame;
+      const bm = data.beam;
+      const span = bm.length_mm;
+      const pad = 70;
+      const usableW = canvas.width - pad * 2;
+      const usableH = canvas.height - 90;
+      const s = Math.min(usableW / span, usableH / fr.height_mm);
+      const ox = (canvas.width - span * s) / 2;
+      const oy = canvas.height - 40;
+      const X = x => ox + x * s;
+      const Y = z => oy - z * s;
+      const post = 18;
+
+      ctx.fillStyle = "#3a3228";
+      ctx.fillRect(X(0) - post, Y(fr.height_mm), post, fr.height_mm * s);
+      ctx.fillRect(X(span), Y(fr.height_mm), post, fr.height_mm * s);
+
+      ctx.strokeStyle = "rgba(239,230,214,0.18)";
+      ctx.lineWidth = 1;
+      for (let z = 50; z < fr.height_mm; z += 50) {
+        ctx.beginPath();
+        ctx.moveTo(X(0) - post, Y(z));
+        ctx.lineTo(X(0), Y(z));
+        ctx.moveTo(X(span), Y(z));
+        ctx.lineTo(X(span) + post, Y(z));
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "rgba(224,161,6,0.12)";
+      const sprink = fr.height_mm - (data.sprinkler_clearance_mm || 0);
+      ctx.fillRect(X(0), Y(fr.height_mm), span * s, (fr.height_mm - sprink) * s);
+      ctx.fillStyle = "#e0a106";
+      ctx.font = "12px ui-monospace, monospace";
+      ctx.fillText("sprinkler", X(12), Y(sprink) - 6);
+
+      const bySku = {};
+      let n = 0;
+      for (const level of data.levels || []) {
+        if (!level.on_floor) {
+          ctx.fillStyle = "#c9b48a";
+          const bh = bm.face_height_mm || 100;
+          ctx.fillRect(X(0), Y(level.beam_height_mm), span * s, bh * s);
+        }
+        for (const p of level.placements || []) {
+          if (!(p.sku in bySku)) bySku[p.sku] = colors[n++ % colors.length];
+          ctx.fillStyle = bySku[p.sku];
+          ctx.strokeStyle = "#1a1612";
+          ctx.lineWidth = 1.2;
+          const x0 = X(p.x_mm);
+          const y0 = Y(p.beam_height_mm + p.height_mm);
+          ctx.fillRect(x0, y0, p.face_mm * s, p.height_mm * s);
+          ctx.strokeRect(x0, y0, p.face_mm * s, p.height_mm * s);
+          ctx.fillStyle = "#221c16";
+          ctx.fillText(p.sku, x0 + 6, y0 + 14);
+        }
+      }
+
+      ctx.fillStyle = "#efe6d6";
+      ctx.font = "13px ui-monospace, monospace";
+      ctx.fillText(data.bay_id + "  ·  " + (data.status || "").toUpperCase(), pad, 28);
+      ctx.fillText(Math.round(span / 25.4) + " in span  ·  " + Math.round(fr.height_mm / 25.4) + " in frame", pad, 48);
+    }
+
+    boot();
+  </script>
+</body>
+</html>

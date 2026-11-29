@@ -1,0 +1,35 @@
+{
+  "bay": {
+    "id": "A-12",
+    "beam_preset": "beam_96_4p5",
+    "frame_preset": "frame_192_42",
+    "pallets_per_level": 2,
+    "sprinkler_clearance_mm": 457,
+    "lift_clearance_mm": 150,
+    "max_overhang_mm": 76,
+    "allow_turn": true
+  },
+  "levels": [
+    {
+      "id": "L1",
+      "beam_height_mm": 180,
+      "pallets": [
+        { "sku": "GMA-A", "face_mm": 1016, "depth_mm": 1219, "height_mm": 900, "weight_kg": 400, "quantity": 2 }
+      ]
+    },
+    {
+      "id": "L2",
+      "beam_height_mm": 1400,
+      "pallets": [
+        { "sku": "GMA-B", "face_mm": 1016, "depth_mm": 1219, "height_mm": 900, "weight_kg": 400, "quantity": 2 }
+      ]
+    },
+    {
+      "id": "L3",
+      "beam_height_mm": 2620,
+      "pallets": [
+        { "sku": "GMA-C", "face_mm": 1016, "depth_mm": 1219, "height_mm": 900, "weight_kg": 400, "quantity": 2 }
+      ]
+    }
+  ]
+}
