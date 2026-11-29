@@ -56,3 +56,25 @@ PYTHONPATH=src python3 -m loadfit serve --host 127.0.0.1 --port 8765
 ```
 
 Open `http://127.0.0.1:8765`, then **Pack load**. Full detail is in the [LoadFit README](projects/loadfit/README.md).
+
+### RackSafe — pallet-rack bay checker
+
+| | |
+| --- | --- |
+| **Date** | 2026-11-29 |
+| **Intended repo** | `https://github.com/KruvedInfotech/racksafe` (create this repo, then publish from the staged folder) |
+| **Staged source** | [`projects/racksafe`](projects/racksafe/) |
+| **What it is** | Selective-rack bay checker. Beam pair per level, upright frame for the sum, floor pallets on the slab, elevation map. |
+
+**How it works (short):** each beam pair is rated per level (1-pallet ×0.90, 3-wide ×0.95). The frame is rated for the sum of those levels; a tall gap between beams derates it. Geometry checks face fit, overhang, lift clearance, and the sprinkler line.
+
+**How to run (from the staged folder):**
+
+```bash
+cd projects/racksafe
+PYTHONPATH=src python3 -m racksafe presets
+PYTHONPATH=src python3 -m racksafe check examples/two-wide-ok.json
+PYTHONPATH=src python3 -m racksafe serve --host 127.0.0.1 --port 8799
+```
+
+Open `http://127.0.0.1:8799`, then **Check bay**. Full detail is in the [RackSafe README](projects/racksafe/README.md).
