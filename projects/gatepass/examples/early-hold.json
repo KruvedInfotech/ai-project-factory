@@ -1,0 +1,29 @@
+{
+  "yard": {
+    "id": "DC-EAST",
+    "preset": "dry_dc"
+  },
+  "appointments": [
+    {
+      "id": "A-220",
+      "carrier": "Swift",
+      "scac": "SWFT",
+      "expected": "08:00",
+      "mode": "live",
+      "commodity": "dry",
+      "duration_min": 90,
+      "expected_seal": "S-1100"
+    }
+  ],
+  "arrivals": [
+    {
+      "trailer": "TRL-02",
+      "appointment_id": "A-220",
+      "carrier": "Swift",
+      "scac": "SWFT",
+      "arrive": "06:00",
+      "seal": "S-1100",
+      "bol": true
+    }
+  ]
+}

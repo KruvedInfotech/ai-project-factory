@@ -1,0 +1,52 @@
+{
+  "yard": {
+    "id": "DC-EAST",
+    "preset": "dry_dc"
+  },
+  "docks": [
+    { "id": "D1", "commodity": "dry", "kind": "live" }
+  ],
+  "yard_slots": [],
+  "appointments": [
+    {
+      "id": "A-501",
+      "carrier": "Swift",
+      "scac": "SWFT",
+      "expected": "08:00",
+      "mode": "live",
+      "commodity": "dry",
+      "duration_min": 120,
+      "expected_seal": "S-5011"
+    },
+    {
+      "id": "A-502",
+      "carrier": "Werner",
+      "scac": "WERN",
+      "expected": "08:00",
+      "mode": "live",
+      "commodity": "dry",
+      "duration_min": 120,
+      "expected_seal": "S-5012"
+    }
+  ],
+  "arrivals": [
+    {
+      "trailer": "TRL-61",
+      "appointment_id": "A-501",
+      "carrier": "Swift",
+      "scac": "SWFT",
+      "arrive": "08:00",
+      "seal": "S-5011",
+      "bol": true
+    },
+    {
+      "trailer": "TRL-62",
+      "appointment_id": "A-502",
+      "carrier": "Werner",
+      "scac": "WERN",
+      "arrive": "08:00",
+      "seal": "S-5012",
+      "bol": true
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "yard": {
+    "id": "DC-EAST",
+    "preset": "dry_dc"
+  },
+  "appointments": [
+    {
+      "id": "A-401",
+      "carrier": "JB Hunt",
+      "scac": "JBHT",
+      "expected": "09:00",
+      "mode": "drop",
+      "commodity": "dry",
+      "duration_min": 240,
+      "expected_seal": "S-9011"
+    },
+    {
+      "id": "A-402",
+      "carrier": "Schneider",
+      "scac": "SCNN",
+      "expected": "09:10",
+      "mode": "drop",
+      "commodity": "dry",
+      "duration_min": 240,
+      "expected_seal": "S-9012"
+    }
+  ],
+  "arrivals": [
+    {
+      "trailer": "TRL-80",
+      "appointment_id": "A-401",
+      "carrier": "JB Hunt",
+      "scac": "JBHT",
+      "arrive": "08:50",
+      "seal": "S-9011",
+      "bol": true
+    },
+    {
+      "trailer": "TRL-81",
+      "appointment_id": "A-402",
+      "carrier": "Schneider",
+      "scac": "SCNN",
+      "arrive": "09:05",
+      "seal": "S-9012",
+      "bol": true
+    }
+  ]
+}

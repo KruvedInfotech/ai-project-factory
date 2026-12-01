@@ -1,0 +1,29 @@
+{
+  "yard": {
+    "id": "DC-EAST",
+    "preset": "dry_dc"
+  },
+  "appointments": [
+    {
+      "id": "A-330",
+      "carrier": "Werner",
+      "scac": "WERN",
+      "expected": "08:00",
+      "mode": "live",
+      "commodity": "dry",
+      "duration_min": 75,
+      "expected_seal": "S-3301"
+    }
+  ],
+  "arrivals": [
+    {
+      "trailer": "TRL-44",
+      "appointment_id": "A-330",
+      "carrier": "Werner",
+      "scac": "WERN",
+      "arrive": "08:40",
+      "seal": "S-3301",
+      "bol": true
+    }
+  ]
+}
