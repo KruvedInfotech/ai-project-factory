@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GatePass — gate desk</title>
+  <style>
+    :root {
+      --ink: #1c1a17;
+      --paper: #e8e0d0;
+      --board: #cfc3a8;
+      --tape: #f0a202;
+      --vest: #e85d04;
+      --rust: #9b2226;
+      --ok: #2d6a4f;
+      --hold: #bc6c25;
+      --line: rgba(28, 26, 23, 0.18);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(232, 93, 4, 0.08), transparent 160px),
+        repeating-linear-gradient(90deg, transparent 0 47px, rgba(28,26,23,0.04) 47px 48px),
+        var(--paper);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      padding: 28px 32px 18px;
+      border-bottom: 3px solid var(--ink);
+    }
+    header h1 {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 28px;
+      margin: 0;
+    }
+    header p { margin: 6px 0 0; max-width: 52ch; }
+    .stamp {
+      border: 2px solid var(--vest);
+      color: var(--vest);
+      padding: 8px 12px;
+      font-family: ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 12px;
+      transform: rotate(-2deg);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(420px, 540px) 1fr;
+      gap: 24px;
+      padding: 24px 32px 48px;
+    }
+    section {
+      background: rgba(255, 252, 245, 0.78);
+      border: 1px solid var(--line);
+      padding: 16px;
+    }
+    h2 {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0 0 12px;
+    }
+    label { display: block; font-size: 13px; margin: 10px 0 4px; }
+    select, input, button {
+      font: inherit;
+      color: inherit;
+    }
+    select, input[type="text"], input[type="time"], input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--ink);
+      background: #fffaf0;
+      padding: 8px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .checks { display: flex; gap: 16px; margin: 12px 0; font-size: 14px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 5px 3px; text-align: left; }
+    td input, td select { width: 100%; padding: 4px; min-width: 48px; }
+    td input[data-k="expected"], td input[data-k="arrive"], td input[data-k="duration_min"] {
+      min-width: 58px;
+      font-variant-numeric: tabular-nums;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button {
+      border: 2px solid var(--ink);
+      background: var(--tape);
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.ghost { background: transparent; }
+    button:hover { filter: brightness(1.05); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      padding: 10px;
+      background: #fffaf0;
+    }
+    .stat b { display: block; font-size: 22px; font-family: ui-monospace, monospace; }
+    .stat.bad b { color: var(--rust); }
+    .stat.warn b { color: var(--hold); }
+    .stat.good b { color: var(--ok); }
+    canvas {
+      width: 100%;
+      height: 420px;
+      border: 1px solid var(--ink);
+      background: #1f1c18;
+    }
+    .log { margin-top: 12px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .log .in { color: var(--ok); }
+    .log .hold { color: var(--hold); }
+    .log .reject { color: var(--rust); }
+    .error { color: var(--rust); min-height: 1.2em; margin: 8px 0 0; }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; padding: 16px; }
+      header { padding: 20px 16px; flex-direction: column; align-items: start; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>GatePass</h1>
+      <p>Check trailers against the appointment book. Papers and the clock first, then a matching dock or yard stall.</p>
+    </div>
+    <div class="stamp">Gate copy · not a YMS</div>
+  </header>
+  <main>
+    <section>
+      <h2>Yard</h2>
+      <label for="preset">Preset</label>
+      <select id="preset"></select>
+      <div class="row">
+        <div>
+          <label for="yardId">Yard id</label>
+          <input id="yardId" type="text" value="DC-EAST" />
+        </div>
+        <div>
+          <label for="example">Load example</label>
+          <select id="example">
+            <option value="">Choose…</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="open">Open</label>
+          <input id="open" type="time" />
+        </div>
+        <div>
+          <label for="close">Close</label>
+          <input id="close" type="time" />
+        </div>
+      </div>
+      <div class="row3">
+        <div>
+          <label for="early">Early grace</label>
+          <input id="early" type="number" min="0" />
+        </div>
+        <div>
+          <label for="late">Late grace</label>
+          <input id="late" type="number" min="0" />
+        </div>
+        <div>
+          <label for="tph">Trucks / h</label>
+          <input id="tph" type="number" min="1" />
+        </div>
+      </div>
+      <div class="checks">
+        <label><input id="twic" type="checkbox" /> TWIC required</label>
+      </div>
+
+      <h2>Appointments</h2>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Id</th><th>Carrier</th><th>SCAC</th><th>Expect</th><th>Mode</th><th>Comm</th><th>Min</th><th>Seal</th>
+          </tr>
+        </thead>
+        <tbody id="appts"></tbody>
+      </table>
+      </div>
+      <div class="actions">
+        <button type="button" class="ghost" id="addAppt">Add appointment</button>
+      </div>
+
+      <h2 style="margin-top:18px">Arrivals</h2>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Trailer</th><th>Appt</th><th>Carrier</th><th>SCAC</th><th>Arrive</th><th>Seal</th><th>BOL</th><th>TWIC</th>
+          </tr>
+        </thead>
+        <tbody id="arrivals"></tbody>
+      </table>
+      </div>
+      <div class="actions">
+        <button type="button" class="ghost" id="addArrival">Add arrival</button>
+        <button type="button" id="run">Check in</button>
+      </div>
+      <p class="error" id="error"></p>
+    </section>
+    <section>
+      <h2>Gate board</h2>
+      <div class="stats">
+        <div class="stat" id="statIn"><span>Checked in</span><b>—</b></div>
+        <div class="stat" id="statHold"><span>Hold</span><b>—</b></div>
+        <div class="stat" id="statReject"><span>Reject</span><b>—</b></div>
+        <div class="stat" id="statDoors"><span>Assigned</span><b>—</b></div>
+      </div>
+      <canvas id="view" width="1100" height="520" aria-label="Dock timeline"></canvas>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+  <script>
+    const preset = document.getElementById("preset");
+    const example = document.getElementById("example");
+    const error = document.getElementById("error");
+    const appts = document.getElementById("appts");
+    const arrivals = document.getElementById("arrivals");
+    let presets = [];
+    let dockOverride = null;
+    let yardOverride = null;
+
+    function minutesToTime(min) {
+      const h = String(Math.floor(min / 60)).padStart(2, "0");
+      const m = String(min % 60).padStart(2, "0");
+      return `${h}:${m}`;
+    }
+
+    function addAppt(row = {}) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input data-k="id" value="${row.id || ""}" /></td>
+        <td><input data-k="carrier" value="${row.carrier || ""}" /></td>
+        <td><input data-k="scac" value="${row.scac || ""}" /></td>
+        <td><input data-k="expected" value="${row.expected || "08:00"}" placeholder="HH:MM" /></td>
+        <td>
+          <select data-k="mode">
+            <option value="live"${row.mode !== "drop" ? " selected" : ""}>live</option>
+            <option value="drop"${row.mode === "drop" ? " selected" : ""}>drop</option>
+          </select>
+        </td>
+        <td>
+          <select data-k="commodity">
+            <option value="dry"${!row.commodity || row.commodity === "dry" ? " selected" : ""}>dry</option>
+            <option value="reefer"${row.commodity === "reefer" ? " selected" : ""}>reefer</option>
+            <option value="haz"${row.commodity === "haz" ? " selected" : ""}>haz</option>
+          </select>
+        </td>
+        <td><input data-k="duration_min" type="number" min="1" value="${row.duration_min ?? 60}" /></td>
+        <td><input data-k="expected_seal" value="${row.expected_seal || ""}" /></td>
+      `;
+      appts.appendChild(tr);
+    }
+
+    function addArrival(row = {}) {
+      const tr = document.createElement("tr");
+      const bol = row.bol !== false;
+      const twic = row.twic === true;
+      tr.innerHTML = `
+        <td><input data-k="trailer" value="${row.trailer || ""}" /></td>
+        <td><input data-k="appointment_id" value="${row.appointment_id || ""}" /></td>
+        <td><input data-k="carrier" value="${row.carrier || ""}" /></td>
+        <td><input data-k="scac" value="${row.scac || ""}" /></td>
+        <td><input data-k="arrive" value="${row.arrive || "08:00"}" placeholder="HH:MM" /></td>
+        <td><input data-k="seal" value="${row.seal || ""}" /></td>
+        <td><input data-k="bol" type="checkbox"${bol ? " checked" : ""} /></td>
+        <td><input data-k="twic" type="checkbox"${twic ? " checked" : ""} /></td>
+      `;
+      arrivals.appendChild(tr);
+    }
+
+    function readTable(tbody, keys) {
+      return [...tbody.querySelectorAll("tr")].map(tr => {
+        const row = {};
+        keys.forEach(key => {
+          const el = tr.querySelector(`[data-k="${key}"]`);
+          if (!el) return;
+          if (el.type === "checkbox") row[key] = el.checked;
+          else if (el.type === "number") row[key] = Number(el.value);
+          else row[key] = el.value.trim();
+        });
+        return row;
+      });
+    }
+
+    function applyPreset(p) {
+      document.getElementById("open").value = p.open;
+      document.getElementById("close").value = p.close;
+      document.getElementById("early").value = p.early_grace_min;
+      document.getElementById("late").value = p.late_grace_min;
+      document.getElementById("tph").value = p.trucks_per_hour;
+      document.getElementById("twic").checked = p.twic_required;
+    }
+
+    function payload() {
+      const chosen = presets.find(p => p.id === preset.value);
+      return {
+        yard: {
+          id: document.getElementById("yardId").value.trim() || "DC-EAST",
+          preset: preset.value,
+          open: document.getElementById("open").value,
+          close: document.getElementById("close").value,
+          early_grace_min: Number(document.getElementById("early").value),
+          late_grace_min: Number(document.getElementById("late").value),
+          trucks_per_hour: Number(document.getElementById("tph").value),
+          twic_required: document.getElementById("twic").checked,
+        },
+        docks: dockOverride !== null ? dockOverride : (chosen ? chosen.docks : []),
+        yard_slots: yardOverride !== null ? yardOverride : (chosen ? chosen.yard_slots : []),
+        appointments: readTable(appts, ["id","carrier","scac","expected","mode","commodity","duration_min","expected_seal"])
+          .filter(r => r.id),
+        arrivals: readTable(arrivals, ["trailer","appointment_id","carrier","scac","arrive","seal","bol","twic"])
+          .filter(r => r.trailer),
+      };
+    }
+
+    function fillBook(data) {
+      if (data.yard?.preset) preset.value = data.yard.preset;
+      const chosen = presets.find(p => p.id === preset.value);
+      if (chosen) applyPreset(chosen);
+      if (data.yard?.id) document.getElementById("yardId").value = data.yard.id;
+      if (data.yard?.open) document.getElementById("open").value = data.yard.open;
+      if (data.yard?.close) document.getElementById("close").value = data.yard.close;
+      if (data.yard?.early_grace_min != null) document.getElementById("early").value = data.yard.early_grace_min;
+      if (data.yard?.late_grace_min != null) document.getElementById("late").value = data.yard.late_grace_min;
+      if (data.yard?.trucks_per_hour != null) document.getElementById("tph").value = data.yard.trucks_per_hour;
+      if (data.yard?.twic_required != null) document.getElementById("twic").checked = data.yard.twic_required;
+      dockOverride = Object.prototype.hasOwnProperty.call(data, "docks") ? (data.docks || []) : null;
+      yardOverride = Object.prototype.hasOwnProperty.call(data, "yard_slots") ? (data.yard_slots || []) : null;
+      appts.innerHTML = "";
+      (data.appointments || []).forEach(addAppt);
+      arrivals.innerHTML = "";
+      (data.arrivals || []).forEach(addArrival);
+    }
+
+    async function boot() {
+      const body = await (await fetch("/api/presets")).json();
+      presets = body.yards;
+      presets.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.name} · ${p.open}–${p.close}`;
+        preset.appendChild(opt);
+      });
+      preset.value = "dry_dc";
+      applyPreset(presets.find(p => p.id === "dry_dc"));
+      const examples = await (await fetch("/api/examples")).json();
+      examples.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name.replace(".json", "").replaceAll("-", " ");
+        example.appendChild(opt);
+      });
+      addAppt({ id: "A-100", carrier: "Swift", scac: "SWFT", expected: "08:00", mode: "live", commodity: "dry", duration_min: 90, expected_seal: "S-4411" });
+      addAppt({ id: "A-101", carrier: "Werner", scac: "WERN", expected: "08:15", mode: "live", commodity: "dry", duration_min: 60, expected_seal: "S-8820" });
+      addArrival({ trailer: "TRL-09", appointment_id: "A-100", carrier: "Swift", scac: "SWFT", arrive: "07:50", seal: "S-4411", bol: true });
+      addArrival({ trailer: "TRL-11", appointment_id: "A-101", carrier: "Werner", scac: "WERN", arrive: "08:10", seal: "S-8820", bol: true });
+    }
+
+    preset.addEventListener("change", () => {
+      const p = presets.find(item => item.id === preset.value);
+      if (p) applyPreset(p);
+      dockOverride = null;
+      yardOverride = null;
+    });
+    document.getElementById("addAppt").onclick = () => addAppt();
+    document.getElementById("addArrival").onclick = () => addArrival();
+    example.addEventListener("change", async () => {
+      if (!example.value) return;
+      const data = await (await fetch("/api/examples/" + example.value)).json();
+      fillBook(data);
+    });
+
+    document.getElementById("run").onclick = async () => {
+      error.textContent = "";
+      const res = await fetch("/api/checkin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload()),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        error.textContent = data.error || "Check-in failed";
+        document.getElementById("log").textContent = "";
+        ["statIn","statHold","statReject","statDoors"].forEach(id => {
+          const el = document.getElementById(id);
+          el.className = "stat";
+          el.querySelector("b").textContent = "—";
+        });
+        const canvas = document.getElementById("view");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+      renderStats(data);
+      draw(data);
+      renderLog(data);
+    };
+
+    function renderStats(data) {
+      const set = (id, value, cls) => {
+        const el = document.getElementById(id);
+        el.className = "stat " + (cls || "");
+        el.querySelector("b").textContent = value;
+      };
+      set("statIn", String(data.checked_in), "good");
+      set("statHold", String(data.held), data.held ? "warn" : "good");
+      set("statReject", String(data.rejected), data.rejected ? "bad" : "good");
+      set("statDoors", `${data.docks_used} dock · ${data.yard_used} yard`);
+    }
+
+    function renderLog(data) {
+      const log = document.getElementById("log");
+      log.innerHTML = (data.decisions || []).map(d => {
+        const occupy = d.start && d.end ? `${d.start}–${d.end}` : "—";
+        const spot = d.resource_id || "—";
+        return `<div class="${d.status}">${d.trailer}  ${d.status.toUpperCase()}  ${d.reason}  ${spot}  ${occupy}</div>`;
+      }).join("");
+    }
+
+    function draw(data) {
+      const canvas = document.getElementById("view");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const yard = data.yard;
+      const open = yard.open_min;
+      const close = yard.close_min;
+      const span = Math.max(1, close - open);
+      const used = [];
+      const seen = new Set();
+      for (const d of data.decisions) {
+        if (d.resource_id && !seen.has(d.resource_id)) {
+          seen.add(d.resource_id);
+          const meta = [...data.docks, ...data.yard_slots].find(r => r.id === d.resource_id);
+          used.push(meta || { id: d.resource_id, kind: d.resource_kind, commodity: d.commodity });
+        }
+      }
+      if (!used.length) {
+        ctx.fillStyle = "#efe6d6";
+        ctx.font = "16px ui-monospace, monospace";
+        ctx.fillText("No doors assigned this pass.", 32, 48);
+        return;
+      }
+      const left = 90;
+      const top = 36;
+      const width = canvas.width - left - 24;
+      const rowH = Math.min(56, (canvas.height - top - 28) / used.length);
+      ctx.strokeStyle = "rgba(240,162,2,0.35)";
+      ctx.fillStyle = "#cfc3a8";
+      ctx.font = "11px ui-monospace, monospace";
+      const hours = [];
+      for (let t = Math.ceil(open / 60) * 60; t <= close; t += 60) hours.push(t);
+      hours.forEach(t => {
+        const x = left + ((t - open) / span) * width;
+        ctx.beginPath();
+        ctx.moveTo(x, top - 8);
+        ctx.lineTo(x, canvas.height - 16);
+        ctx.stroke();
+        ctx.fillText(minutesToTime(t), x - 14, 18);
+      });
+      used.forEach((res, i) => {
+        const y = top + i * rowH;
+        ctx.fillStyle = "#efe6d6";
+        ctx.font = "12px ui-monospace, monospace";
+        ctx.fillText(res.id, 12, y + 22);
+        ctx.fillStyle = "rgba(239,230,214,0.08)";
+        ctx.fillRect(left, y + 6, width, rowH - 12);
+        data.decisions.filter(d => d.resource_id === res.id).forEach(d => {
+          const x0 = left + ((d.start_min - open) / span) * width;
+          const x1 = left + ((d.end_min - open) / span) * width;
+          ctx.fillStyle = d.resource_kind === "drop" ? "#40916c" : "#f0a202";
+          ctx.fillRect(x0, y + 8, Math.max(4, x1 - x0), rowH - 16);
+          ctx.strokeStyle = "#1c1a17";
+          ctx.strokeRect(x0, y + 8, Math.max(4, x1 - x0), rowH - 16);
+          ctx.fillStyle = "#1c1a17";
+          ctx.font = "11px ui-monospace, monospace";
+          ctx.fillText(d.trailer, x0 + 6, y + 24);
+        });
+      });
+    }
+
+    boot();
+  </script>
+</body>
+</html>

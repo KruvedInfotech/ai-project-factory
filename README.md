@@ -56,3 +56,25 @@ PYTHONPATH=src python3 -m loadfit serve --host 127.0.0.1 --port 8765
 ```
 
 Open `http://127.0.0.1:8765`, then **Pack load**. Full detail is in the [LoadFit README](projects/loadfit/README.md).
+
+### GatePass — warehouse gate check-in
+
+| | |
+| --- | --- |
+| **Date** | 2026-12-01 |
+| **Intended repo** | `https://github.com/KruvedInfotech/gatepass` (create this repo, then publish from the staged folder) |
+| **Staged source** | [`projects/gatepass`](projects/gatepass/) |
+| **What it is** | Gate check-in desk. Appointment book, papers, clerk rate, matching dock or yard stall. |
+
+**How it works (short):** match the appointment and carrier, then TWIC / BOL / seal, then the clock (early hold, late reject). Live loads take a matching dock; drops take a matching yard slot. Reefer and haz never sit on a dry door. The gate checks in at most `trucks_per_hour`.
+
+**How to run (from the staged folder):**
+
+```bash
+cd projects/gatepass
+PYTHONPATH=src python3 -m gatepass presets
+PYTHONPATH=src python3 -m gatepass checkin examples/on-time-live.json
+PYTHONPATH=src python3 -m gatepass serve --host 127.0.0.1 --port 8800
+```
+
+Open `http://127.0.0.1:8800`, then **Check in**. Full detail is in the [GatePass README](projects/gatepass/README.md).
