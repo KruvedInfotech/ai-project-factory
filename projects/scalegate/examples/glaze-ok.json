@@ -1,0 +1,19 @@
+{
+  "station": {
+    "id": "SEA-1",
+    "preset": "seafood_dock"
+  },
+  "skus": [
+    {
+      "sku": "SHR-10",
+      "name": "Frozen shrimp 10 kg",
+      "expected_cases": 3,
+      "labeled_net_kg": 10
+    }
+  ],
+  "weighings": [
+    { "sku": "SHR-10", "case_id": "S-01", "gross_kg": 11.20 },
+    { "sku": "SHR-10", "case_id": "S-02", "gross_kg": 11.40 },
+    { "sku": "SHR-10", "case_id": "S-03", "gross_kg": 11.25 }
+  ]
+}

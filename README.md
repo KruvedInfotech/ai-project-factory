@@ -56,3 +56,25 @@ PYTHONPATH=src python3 -m loadfit serve --host 127.0.0.1 --port 8765
 ```
 
 Open `http://127.0.0.1:8765`, then **Pack load**. Full detail is in the [LoadFit README](projects/loadfit/README.md).
+
+### ScaleGate — catch-weight variance desk
+
+| | |
+| --- | --- |
+| **Date** | 2026-12-03 |
+| **Intended repo** | `https://github.com/KruvedInfotech/scalegate` (create this repo, then publish from the staged folder) |
+| **Staged source** | [`projects/scalegate`](projects/scalegate/) |
+| **What it is** | Inbound catch-weight desk. Tare and glaze, labeled-weight MAV, commercial bands, lot average. |
+
+**How it works (short):** product net is gross minus tare, then glaze. MAV under the labeled weight rejects the case; commercial hold/accept bands are asymmetric (under is tighter than over). The lot mean must still meet the label. Short PO lines hold; extra cases hold; unknown SKUs reject.
+
+**How to run (from the staged folder):**
+
+```bash
+cd projects/scalegate
+PYTHONPATH=src python3 -m scalegate presets
+PYTHONPATH=src python3 -m scalegate weigh examples/in-tol.json
+PYTHONPATH=src python3 -m scalegate serve --host 127.0.0.1 --port 8801
+```
+
+Open `http://127.0.0.1:8801`, then **Weigh ticket**. Full detail is in the [ScaleGate README](projects/scalegate/README.md).
