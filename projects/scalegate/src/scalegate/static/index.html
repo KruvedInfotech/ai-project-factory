@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ScaleGate — catch-weight desk</title>
+  <style>
+    :root {
+      --ink: #1a1f24;
+      --paper: #d8e0e6;
+      --board: #b7c4ce;
+      --tape: #c9a227;
+      --steel: #3d5a6c;
+      --rust: #9b2226;
+      --ok: #2d6a4f;
+      --hold: #bc6c25;
+      --line: rgba(26, 31, 36, 0.18);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(61, 90, 108, 0.12), transparent 160px),
+        repeating-linear-gradient(90deg, transparent 0 47px, rgba(26,31,36,0.04) 47px 48px),
+        var(--paper);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      padding: 28px 32px 18px;
+      border-bottom: 3px solid var(--ink);
+    }
+    header h1 {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 28px;
+      margin: 0;
+    }
+    header p { margin: 6px 0 0; max-width: 54ch; }
+    .stamp {
+      border: 2px solid var(--steel);
+      color: var(--steel);
+      padding: 8px 12px;
+      font-family: ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 12px;
+      transform: rotate(2deg);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(420px, 540px) 1fr;
+      gap: 24px;
+      padding: 24px 32px 48px;
+    }
+    section {
+      background: rgba(255, 252, 245, 0.78);
+      border: 1px solid var(--line);
+      padding: 16px;
+    }
+    h2 {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0 0 12px;
+    }
+    label { display: block; font-size: 13px; margin: 10px 0 4px; }
+    select, input, button {
+      font: inherit;
+      color: inherit;
+    }
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--ink);
+      background: #fffaf0;
+      padding: 8px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .checks { display: flex; gap: 16px; margin: 12px 0; font-size: 14px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 5px 3px; text-align: left; }
+    td input, td select { width: 100%; padding: 4px; min-width: 48px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button {
+      border: 2px solid var(--ink);
+      background: var(--tape);
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.ghost { background: transparent; }
+    button:hover { filter: brightness(1.05); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      padding: 10px;
+      background: #fffaf0;
+    }
+    .stat b { display: block; font-size: 22px; font-family: ui-monospace, monospace; }
+    .stat.bad b { color: var(--rust); }
+    .stat.warn b { color: var(--hold); }
+    .stat.good b { color: var(--ok); }
+    canvas {
+      width: 100%;
+      height: 420px;
+      border: 1px solid var(--ink);
+      background: #1a2228;
+    }
+    .log { margin-top: 12px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .log .accept { color: var(--ok); }
+    .log .hold { color: var(--hold); }
+    .log .reject { color: var(--rust); }
+    .error { color: var(--rust); min-height: 1.2em; margin: 8px 0 0; }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; padding: 16px; }
+      header { padding: 20px 16px; flex-direction: column; align-items: start; }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>ScaleGate</h1>
+      <p>Tare and glaze first, then labeled-weight MAV, then commercial bands. Lot average still has to meet the label.</p>
+    </div>
+    <div class="stamp">Scale copy · not a WMS</div>
+  </header>
+  <main>
+    <section>
+      <h2>Station</h2>
+      <label for="preset">Preset</label>
+      <select id="preset"></select>
+      <div class="row">
+        <div>
+          <label for="stationId">Station id</label>
+          <input id="stationId" type="text" value="MEAT-1" />
+        </div>
+        <div>
+          <label for="example">Load example</label>
+          <select id="example">
+            <option value="">Choose…</option>
+          </select>
+        </div>
+      </div>
+      <div class="row3">
+        <div>
+          <label for="acceptUnder">Accept under %</label>
+          <input id="acceptUnder" type="number" min="0" step="0.1" />
+        </div>
+        <div>
+          <label for="acceptOver">Accept over %</label>
+          <input id="acceptOver" type="number" min="0" step="0.1" />
+        </div>
+        <div>
+          <label for="mav">MAV under %</label>
+          <input id="mav" type="number" min="0" step="0.1" />
+        </div>
+      </div>
+      <div class="row3">
+        <div>
+          <label for="holdUnder">Hold under %</label>
+          <input id="holdUnder" type="number" min="0" step="0.1" />
+        </div>
+        <div>
+          <label for="holdOver">Hold over %</label>
+          <input id="holdOver" type="number" min="0" step="0.1" />
+        </div>
+        <div>
+          <label for="cph">Cases / h</label>
+          <input id="cph" type="number" min="1" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="tare">Default tare kg</label>
+          <input id="tare" type="number" min="0" step="0.01" />
+        </div>
+        <div>
+          <label for="glaze">Default glaze %</label>
+          <input id="glaze" type="number" min="0" max="99" step="0.1" />
+        </div>
+      </div>
+      <div class="checks">
+        <label><input id="lotAvg" type="checkbox" /> Lot average must meet label</label>
+      </div>
+
+      <h2>SKUs</h2>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>SKU</th><th>Name</th><th>Cases</th><th>Labeled kg</th><th>Tare</th><th>Glaze %</th>
+          </tr>
+        </thead>
+        <tbody id="skus"></tbody>
+      </table>
+      </div>
+      <div class="actions">
+        <button type="button" class="ghost" id="addSku">Add SKU</button>
+      </div>
+
+      <h2 style="margin-top:18px">Weighings</h2>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Case</th><th>SKU</th><th>Gross kg</th>
+          </tr>
+        </thead>
+        <tbody id="weighings"></tbody>
+      </table>
+      </div>
+      <div class="actions">
+        <button type="button" class="ghost" id="addWeigh">Add case</button>
+        <button type="button" id="run">Weigh ticket</button>
+      </div>
+      <p class="error" id="error"></p>
+    </section>
+    <section>
+      <h2>Variance board</h2>
+      <div class="stats">
+        <div class="stat" id="statAccept"><span>Accepted</span><b>—</b></div>
+        <div class="stat" id="statHold"><span>Hold</span><b>—</b></div>
+        <div class="stat" id="statReject"><span>Reject</span><b>—</b></div>
+        <div class="stat" id="statBilled"><span>Billed kg</span><b>—</b></div>
+      </div>
+      <canvas id="view" width="1100" height="520" aria-label="Catch-weight variance chart"></canvas>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+  <script>
+    const preset = document.getElementById("preset");
+    const example = document.getElementById("example");
+    const error = document.getElementById("error");
+    const skus = document.getElementById("skus");
+    const weighings = document.getElementById("weighings");
+    let presets = [];
+
+    function addSku(row = {}) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input data-k="sku" value="${row.sku || ""}" /></td>
+        <td><input data-k="name" value="${row.name || ""}" /></td>
+        <td><input data-k="expected_cases" type="number" min="1" value="${row.expected_cases ?? 1}" /></td>
+        <td><input data-k="labeled_net_kg" type="number" min="0" step="0.001" value="${row.labeled_net_kg ?? 10}" /></td>
+        <td><input data-k="tare_kg" type="number" min="0" step="0.01" value="${row.tare_kg ?? ""}" placeholder="station" /></td>
+        <td><input data-k="glaze_pct" type="number" min="0" step="0.1" value="${row.glaze_pct ?? ""}" placeholder="station" /></td>
+      `;
+      skus.appendChild(tr);
+    }
+
+    function addWeigh(row = {}) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input data-k="case_id" value="${row.case_id || ""}" /></td>
+        <td><input data-k="sku" value="${row.sku || ""}" /></td>
+        <td><input data-k="gross_kg" type="number" min="0" step="0.01" value="${row.gross_kg ?? ""}" /></td>
+      `;
+      weighings.appendChild(tr);
+    }
+
+    function readTable(tbody, keys) {
+      return [...tbody.querySelectorAll("tr")].map(tr => {
+        const row = {};
+        keys.forEach(key => {
+          const el = tr.querySelector(`[data-k="${key}"]`);
+          if (!el) return;
+          if (el.type === "checkbox") row[key] = el.checked;
+          else if (el.type === "number") {
+            if (el.value === "") return;
+            row[key] = Number(el.value);
+          } else row[key] = el.value.trim();
+        });
+        return row;
+      });
+    }
+
+    function applyPreset(p) {
+      document.getElementById("acceptUnder").value = p.accept_under_pct;
+      document.getElementById("acceptOver").value = p.accept_over_pct;
+      document.getElementById("holdUnder").value = p.hold_under_pct;
+      document.getElementById("holdOver").value = p.hold_over_pct;
+      document.getElementById("mav").value = p.mav_under_pct;
+      document.getElementById("cph").value = p.weighs_per_hour;
+      document.getElementById("tare").value = p.default_tare_kg;
+      document.getElementById("glaze").value = p.default_glaze_pct;
+      document.getElementById("lotAvg").checked = p.lot_average_must_meet_label;
+    }
+
+    function payload() {
+      return {
+        station: {
+          id: document.getElementById("stationId").value.trim() || "MEAT-1",
+          preset: preset.value,
+          accept_under_pct: Number(document.getElementById("acceptUnder").value),
+          accept_over_pct: Number(document.getElementById("acceptOver").value),
+          hold_under_pct: Number(document.getElementById("holdUnder").value),
+          hold_over_pct: Number(document.getElementById("holdOver").value),
+          mav_under_pct: Number(document.getElementById("mav").value),
+          default_tare_kg: Number(document.getElementById("tare").value),
+          default_glaze_pct: Number(document.getElementById("glaze").value),
+          lot_average_must_meet_label: document.getElementById("lotAvg").checked,
+          weighs_per_hour: Number(document.getElementById("cph").value),
+        },
+        skus: readTable(skus, ["sku","name","expected_cases","labeled_net_kg","tare_kg","glaze_pct"])
+          .filter(r => r.sku),
+        weighings: readTable(weighings, ["case_id","sku","gross_kg"])
+          .filter(r => r.case_id),
+      };
+    }
+
+    function fillTicket(data) {
+      if (data.station?.preset) preset.value = data.station.preset;
+      const chosen = presets.find(p => p.id === preset.value);
+      if (chosen) applyPreset(chosen);
+      if (data.station?.id) document.getElementById("stationId").value = data.station.id;
+      const keys = [
+        ["accept_under_pct","acceptUnder"],
+        ["accept_over_pct","acceptOver"],
+        ["hold_under_pct","holdUnder"],
+        ["hold_over_pct","holdOver"],
+        ["mav_under_pct","mav"],
+        ["weighs_per_hour","cph"],
+        ["default_tare_kg","tare"],
+        ["default_glaze_pct","glaze"],
+      ];
+      keys.forEach(([from, id]) => {
+        if (data.station?.[from] != null) document.getElementById(id).value = data.station[from];
+      });
+      if (data.station?.lot_average_must_meet_label != null) {
+        document.getElementById("lotAvg").checked = data.station.lot_average_must_meet_label;
+      }
+      skus.innerHTML = "";
+      (data.skus || []).forEach(addSku);
+      weighings.innerHTML = "";
+      (data.weighings || []).forEach(addWeigh);
+    }
+
+    async function boot() {
+      const body = await (await fetch("/api/presets")).json();
+      presets = body.stations;
+      presets.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.name} · MAV -${p.mav_under_pct}%`;
+        preset.appendChild(opt);
+      });
+      preset.value = "meat_dock";
+      applyPreset(presets.find(p => p.id === "meat_dock"));
+      const examples = await (await fetch("/api/examples")).json();
+      examples.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name.replace(".json", "").replaceAll("-", " ");
+        example.appendChild(opt);
+      });
+      addSku({ sku: "CHK-10", name: "Chicken 10 kg case", expected_cases: 4, labeled_net_kg: 10 });
+      addWeigh({ case_id: "C-01", sku: "CHK-10", gross_kg: 10.40 });
+      addWeigh({ case_id: "C-02", sku: "CHK-10", gross_kg: 10.30 });
+      addWeigh({ case_id: "C-03", sku: "CHK-10", gross_kg: 10.45 });
+      addWeigh({ case_id: "C-04", sku: "CHK-10", gross_kg: 10.38 });
+    }
+
+    preset.addEventListener("change", () => {
+      const p = presets.find(item => item.id === preset.value);
+      if (p) applyPreset(p);
+    });
+    document.getElementById("addSku").onclick = () => addSku();
+    document.getElementById("addWeigh").onclick = () => addWeigh();
+    example.addEventListener("change", async () => {
+      if (!example.value) return;
+      const data = await (await fetch("/api/examples/" + example.value)).json();
+      fillTicket(data);
+    });
+
+    document.getElementById("run").onclick = async () => {
+      error.textContent = "";
+      const res = await fetch("/api/weigh", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload()),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        error.textContent = data.error || "Weigh failed";
+        document.getElementById("log").textContent = "";
+        ["statAccept","statHold","statReject","statBilled"].forEach(id => {
+          const el = document.getElementById(id);
+          el.className = "stat";
+          el.querySelector("b").textContent = "—";
+        });
+        const canvas = document.getElementById("view");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+      renderStats(data);
+      draw(data);
+      renderLog(data);
+    };
+
+    function renderStats(data) {
+      const set = (id, value, cls) => {
+        const el = document.getElementById(id);
+        el.className = "stat " + (cls || "");
+        el.querySelector("b").textContent = value;
+      };
+      set("statAccept", String(data.accepted), "good");
+      set("statHold", String(data.held), data.held ? "warn" : "good");
+      set("statReject", String(data.rejected), data.rejected ? "bad" : "good");
+      set("statBilled", `${data.billed_kg} / ${data.expected_kg}`, data.shrink_kg > 0.001 ? "warn" : "good");
+    }
+
+    function renderLog(data) {
+      const log = document.getElementById("log");
+      const lots = (data.lots || []).map(lot => {
+        const mean = lot.mean_product_kg == null ? "—" : lot.mean_product_kg;
+        const pct = lot.mean_delta_pct == null ? "" : `  ${lot.mean_delta_pct > 0 ? "+" : ""}${lot.mean_delta_pct}%`;
+        return `<div class="${lot.status}">LOT ${lot.sku}  ${lot.status.toUpperCase()}  ${lot.reason}  mean ${mean} kg${pct}</div>`;
+      }).join("");
+      const cases = (data.decisions || []).map(d => {
+        const pct = d.delta_pct == null ? "—" : `${d.delta_pct > 0 ? "+" : ""}${d.delta_pct}%`;
+        const prod = d.product_kg == null ? "—" : `${d.product_kg} kg`;
+        return `<div class="${d.status}">${d.case_id}  ${d.status.toUpperCase()}  ${d.reason}  ${prod}  ${pct}</div>`;
+      }).join("");
+      log.innerHTML = lots + cases;
+    }
+
+    function yOf(pct, mid, pxPer) {
+      return mid - pct * pxPer;
+    }
+
+    function draw(data) {
+      const canvas = document.getElementById("view");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const station = data.station;
+      const plotted = (data.decisions || []).filter(d => d.delta_pct != null);
+      const hold = Math.max(station.hold_under_pct, station.hold_over_pct, station.mav_under_pct, 4);
+      const span = hold * 1.6;
+      const left = 72;
+      const right = 28;
+      const top = 28;
+      const bottom = 48;
+      const width = canvas.width - left - right;
+      const height = canvas.height - top - bottom;
+      const mid = top + height / 2;
+      const pxPer = (height / 2) / span;
+
+      function band(fromPct, toPct, color) {
+        const y1 = yOf(fromPct, mid, pxPer);
+        const y2 = yOf(toPct, mid, pxPer);
+        ctx.fillStyle = color;
+        ctx.fillRect(left, Math.min(y1, y2), width, Math.abs(y2 - y1));
+      }
+
+      band(span, station.hold_over_pct, "rgba(155,34,38,0.28)");
+      band(station.hold_over_pct, station.accept_over_pct, "rgba(188,108,37,0.28)");
+      band(station.accept_over_pct, -station.accept_under_pct, "rgba(45,106,79,0.28)");
+      band(-station.accept_under_pct, -station.hold_under_pct, "rgba(188,108,37,0.28)");
+      band(-station.hold_under_pct, -span, "rgba(155,34,38,0.28)");
+
+      ctx.strokeStyle = "rgba(201,162,39,0.85)";
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      const mavY = yOf(-station.mav_under_pct, mid, pxPer);
+      ctx.moveTo(left, mavY);
+      ctx.lineTo(left + width, mavY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = "rgba(232,232,228,0.7)";
+      ctx.beginPath();
+      ctx.moveTo(left, mid);
+      ctx.lineTo(left + width, mid);
+      ctx.stroke();
+
+      ctx.fillStyle = "#d8e0e6";
+      ctx.font = "11px ui-monospace, monospace";
+      const ticks = [span, station.hold_over_pct, station.accept_over_pct, 0, -station.accept_under_pct, -station.mav_under_pct, -station.hold_under_pct, -span];
+      const seenY = [];
+      ticks.forEach(t => {
+        const y = yOf(t, mid, pxPer);
+        if (seenY.some(s => Math.abs(s - y) < 10)) return;
+        seenY.push(y);
+        ctx.fillText(`${t > 0 ? "+" : ""}${t.toFixed(1)}%`, 8, y + 4);
+        ctx.strokeStyle = "rgba(216,224,230,0.12)";
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(left + width, y);
+        ctx.stroke();
+      });
+      ctx.fillText("MAV", left + width - 36, mavY - 6);
+
+      if (!plotted.length) {
+        ctx.fillStyle = "#d8e0e6";
+        ctx.font = "16px ui-monospace, monospace";
+        ctx.fillText("No product nets to plot.", 32, 48);
+        return;
+      }
+
+      const gap = width / (plotted.length + 1);
+      const colors = { accept: "#52b788", hold: "#f4a261", reject: "#e76f51" };
+      plotted.forEach((d, i) => {
+        const x = left + gap * (i + 1);
+        const y = yOf(d.delta_pct, mid, pxPer);
+        ctx.fillStyle = colors[d.status] || "#c9a227";
+        ctx.beginPath();
+        ctx.arc(x, y, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#1a1f24";
+        ctx.stroke();
+        ctx.fillStyle = "#d8e0e6";
+        ctx.font = "11px ui-monospace, monospace";
+        ctx.fillText(d.case_id, x - 16, canvas.height - 22);
+      });
+
+      const lot = (data.lots || [])[0];
+      if (lot && lot.mean_delta_pct != null) {
+        const y = yOf(lot.mean_delta_pct, mid, pxPer);
+        ctx.strokeStyle = "#e9c46a";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(left + width, y);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+        ctx.fillStyle = "#e9c46a";
+        ctx.fillText(`lot mean ${lot.mean_delta_pct > 0 ? "+" : ""}${lot.mean_delta_pct}%`, left + 8, y - 8);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

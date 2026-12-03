@@ -1,0 +1,18 @@
+{
+  "station": {
+    "id": "MEAT-1",
+    "preset": "meat_dock"
+  },
+  "skus": [
+    {
+      "sku": "CHK-10",
+      "name": "Chicken 10 kg case",
+      "expected_cases": 2,
+      "labeled_net_kg": 10
+    }
+  ],
+  "weighings": [
+    { "sku": "CHK-10", "case_id": "C-01", "gross_kg": 10.53 },
+    { "sku": "CHK-10", "case_id": "C-02", "gross_kg": 10.17 }
+  ]
+}
