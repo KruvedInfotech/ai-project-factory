@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gs1lint"
+version = "0.1.0"
+description = "Receiving-dock GS1-128 lint: Application Identifiers, check digits, dates, and label profiles."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Kruved Infotech" }]
+keywords = ["logistics", "warehouse", "gs1", "barcode", "receiving"]
+dependencies = []
+
+[project.scripts]
+gs1lint = "gs1lint.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+gs1lint = ["static/*"]

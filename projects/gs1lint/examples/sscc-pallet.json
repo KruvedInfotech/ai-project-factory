@@ -1,0 +1,23 @@
+{
+  "desk": {
+    "id": "YARD-1",
+    "preset": "sscc_pallet",
+    "as_of": "2026-12-05"
+  },
+  "expected": [
+    {
+      "sku": "PLT-88",
+      "name": "Inbound pallet",
+      "sscc": "003141411234567899",
+      "gtin": "00314141999995",
+      "expected_scans": 1
+    }
+  ],
+  "scans": [
+    {
+      "scan_id": "P-01",
+      "sku": "PLT-88",
+      "payload": "]C1000031414112345678990200314141999995378\u001d10PALLET1"
+    }
+  ]
+}

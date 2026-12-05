@@ -1,0 +1,23 @@
+{
+  "desk": {
+    "id": "RECV-1",
+    "preset": "case_dated",
+    "as_of": "2026-12-05"
+  },
+  "expected": [
+    {
+      "sku": "MILK-12",
+      "name": "UHT milk 12-pack",
+      "gtin": "00314141999995",
+      "lot": "LOT42",
+      "expected_scans": 1
+    }
+  ],
+  "scans": [
+    {
+      "scan_id": "S-01",
+      "sku": "MILK-12",
+      "payload": "(01)00314141999995(13)260901(17)261101(10)LOT42"
+    }
+  ]
+}

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gs1Lint — receiving barcode desk</title>
+  <style>
+    :root {
+      --ink: #1b1712;
+      --paper: #e6dcc8;
+      --board: #cfc3a8;
+      --tape: #e0a106;
+      --laser: #c1121f;
+      --ok: #2d6a4f;
+      --hold: #bc6c25;
+      --line: rgba(27, 23, 18, 0.18);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(193, 18, 31, 0.08), transparent 140px),
+        repeating-linear-gradient(90deg, transparent 0 47px, rgba(27,23,18,0.04) 47px 48px),
+        var(--paper);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      padding: 28px 32px 18px;
+      border-bottom: 3px solid var(--ink);
+    }
+    header h1 {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 28px;
+      margin: 0;
+    }
+    header p { margin: 6px 0 0; max-width: 58ch; }
+    .stamp {
+      border: 2px solid var(--laser);
+      color: var(--laser);
+      padding: 8px 12px;
+      font-family: ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 12px;
+      transform: rotate(-2deg);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
+      gap: 24px;
+      padding: 24px 32px 48px;
+    }
+    section {
+      background: rgba(255, 252, 245, 0.78);
+      border: 1px solid var(--line);
+      padding: 16px;
+      min-width: 0;
+    }
+    h2 {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0 0 12px;
+    }
+    label { display: block; font-size: 13px; margin: 10px 0 4px; }
+    select, input, button {
+      font: inherit;
+      color: inherit;
+    }
+    select, input[type="text"], input[type="number"], input[type="date"] {
+      width: 100%;
+      border: 1px solid var(--ink);
+      background: #fffaf0;
+      padding: 8px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .checks { display: flex; gap: 16px; margin: 12px 0; font-size: 14px; }
+    .table-wrap { overflow-x: auto; max-width: 100%; }
+    table { width: 100%; min-width: 420px; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 5px 3px; text-align: left; }
+    td input, td select { width: 100%; padding: 4px; min-width: 48px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button {
+      border: 2px solid var(--ink);
+      background: var(--tape);
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.ghost { background: transparent; }
+    button:hover { filter: brightness(1.05); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      padding: 10px;
+      background: #fffaf0;
+    }
+    .stat b { display: block; font-size: 22px; font-family: ui-monospace, monospace; }
+    .stat.bad b { color: var(--laser); }
+    .stat.warn b { color: var(--hold); }
+    .stat.good b { color: var(--ok); }
+    canvas {
+      width: 100%;
+      height: 440px;
+      border: 1px solid var(--ink);
+      background: #16120e;
+    }
+    .log { margin-top: 12px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .log .accept { color: var(--ok); }
+    .log .hold { color: var(--hold); }
+    .log .reject { color: var(--laser); }
+    .error { color: var(--laser); min-height: 1.2em; margin: 8px 0 0; }
+    @media (max-width: 960px) {
+      main { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+      header { padding: 20px 16px; flex-direction: column; align-items: start; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      table { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Gs1Lint</h1>
+      <p>Parse the GS1 element string, verify check digits and dates, then match the label profile. Missing required AIs reject; expired food dates reject on dated-case desks.</p>
+    </div>
+    <div class="stamp">Scan copy · not a WMS</div>
+  </header>
+  <main>
+    <section>
+      <h2>Desk</h2>
+      <label for="preset">Preset</label>
+      <select id="preset"></select>
+      <div class="row">
+        <div>
+          <label for="deskId">Desk id</label>
+          <input id="deskId" type="text" value="RECV-1" />
+        </div>
+        <div>
+          <label for="example">Load example</label>
+          <select id="example">
+            <option value="">Choose…</option>
+          </select>
+        </div>
+      </div>
+      <div class="row3">
+        <div>
+          <label for="asOf">As-of date</label>
+          <input id="asOf" type="date" value="2026-12-05" />
+        </div>
+        <div>
+          <label for="sph">Scans / h</label>
+          <input id="sph" type="number" min="1" />
+        </div>
+        <div class="checks" style="align-items:end; margin:0; padding-bottom:8px">
+          <label><input id="expireReject" type="checkbox" /> Expire rejects</label>
+        </div>
+      </div>
+      <p id="rule" style="font-size:12px; opacity:0.8"></p>
+
+      <h2>Expected</h2>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>SKU</th><th>Name</th><th>GTIN-14</th><th>SSCC</th><th>Lot</th><th>Scans</th>
+          </tr>
+        </thead>
+        <tbody id="expected"></tbody>
+      </table>
+      </div>
+      <div class="actions">
+        <button type="button" class="ghost" id="addExpected">Add expected</button>
+      </div>
+
+      <h2 style="margin-top:18px">Scans</h2>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Scan</th><th>SKU</th><th>Payload</th>
+          </tr>
+        </thead>
+        <tbody id="scans"></tbody>
+      </table>
+      </div>
+      <p class="error" id="error"></p>
+      <div class="actions">
+        <button type="button" class="ghost" id="addScan">Add scan</button>
+        <button type="button" id="run">Lint ticket</button>
+      </div>
+    </section>
+    <section>
+      <h2>AI tape</h2>
+      <div class="stats">
+        <div class="stat" id="statAccept"><span>Accepted</span><b>—</b></div>
+        <div class="stat" id="statHold"><span>Hold</span><b>—</b></div>
+        <div class="stat" id="statReject"><span>Reject</span><b>—</b></div>
+        <div class="stat" id="statStamp"><span>Ticket</span><b>—</b></div>
+      </div>
+      <canvas id="view" width="1100" height="520" aria-label="GS1 Application Identifier tape"></canvas>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+  <script>
+    const preset = document.getElementById("preset");
+    const example = document.getElementById("example");
+    const error = document.getElementById("error");
+    const expected = document.getElementById("expected");
+    const scans = document.getElementById("scans");
+    let presets = [];
+    let rule = "";
+
+    function addExpected(row = {}) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input data-k="sku" value="${row.sku || ""}" /></td>
+        <td><input data-k="name" value="${row.name || ""}" /></td>
+        <td><input data-k="gtin" value="${row.gtin || ""}" /></td>
+        <td><input data-k="sscc" value="${row.sscc || ""}" /></td>
+        <td><input data-k="lot" value="${row.lot || ""}" /></td>
+        <td><input data-k="expected_scans" type="number" min="1" value="${row.expected_scans ?? 1}" /></td>
+      `;
+      expected.appendChild(tr);
+    }
+
+    function addScan(row = {}) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input data-k="scan_id" value="${row.scan_id || ""}" /></td>
+        <td><input data-k="sku" value="${row.sku || ""}" /></td>
+        <td><input data-k="payload" value="${(row.payload || "").replaceAll('"', "&quot;")}" /></td>
+      `;
+      scans.appendChild(tr);
+    }
+
+    function readTable(tbody, keys) {
+      return [...tbody.querySelectorAll("tr")].map(tr => {
+        const row = {};
+        keys.forEach(key => {
+          const el = tr.querySelector(`[data-k="${key}"]`);
+          if (!el) return;
+          if (el.type === "checkbox") row[key] = el.checked;
+          else if (el.type === "number") {
+            if (el.value === "") return;
+            row[key] = Number(el.value);
+          } else row[key] = el.value.trim();
+        });
+        return row;
+      });
+    }
+
+    function applyPreset(p) {
+      document.getElementById("sph").value = p.scans_per_hour;
+      document.getElementById("expireReject").checked = p.expire_is_reject;
+    }
+
+    function payload() {
+      return {
+        desk: {
+          id: document.getElementById("deskId").value.trim() || "RECV-1",
+          preset: preset.value,
+          as_of: document.getElementById("asOf").value || null,
+          expire_is_reject: document.getElementById("expireReject").checked,
+          scans_per_hour: Number(document.getElementById("sph").value),
+        },
+        expected: readTable(expected, ["sku","name","gtin","sscc","lot","expected_scans"])
+          .filter(r => r.sku),
+        scans: readTable(scans, ["scan_id","sku","payload"])
+          .filter(r => r.scan_id),
+      };
+    }
+
+    function fillTicket(data) {
+      if (data.desk?.preset) preset.value = data.desk.preset;
+      const chosen = presets.find(p => p.id === preset.value);
+      if (chosen) applyPreset(chosen);
+      if (data.desk?.id) document.getElementById("deskId").value = data.desk.id;
+      if (data.desk?.as_of) document.getElementById("asOf").value = data.desk.as_of;
+      if (data.desk?.scans_per_hour != null) document.getElementById("sph").value = data.desk.scans_per_hour;
+      if (data.desk?.expire_is_reject != null) {
+        document.getElementById("expireReject").checked = data.desk.expire_is_reject;
+      }
+      expected.innerHTML = "";
+      (data.expected || []).forEach(addExpected);
+      scans.innerHTML = "";
+      (data.scans || []).forEach(addScan);
+    }
+
+    async function boot() {
+      const body = await (await fetch("/api/presets")).json();
+      presets = body.profiles;
+      rule = body.rule || "";
+      document.getElementById("rule").textContent = rule;
+      presets.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        const need = (p.required || []).map(g => g.map(a => `(${a})`).join("/")).join(" ");
+        opt.textContent = `${p.name} · ${need}`;
+        preset.appendChild(opt);
+      });
+      preset.value = "case_dated";
+      applyPreset(presets.find(p => p.id === "case_dated"));
+      const examples = await (await fetch("/api/examples")).json();
+      examples.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name.replace(".json", "").replaceAll("-", " ");
+        example.appendChild(opt);
+      });
+      addExpected({
+        sku: "MILK-12",
+        name: "UHT milk 12-pack",
+        gtin: "00314141999995",
+        lot: "LOT42",
+        expected_scans: 2,
+      });
+      addScan({
+        scan_id: "S-01",
+        sku: "MILK-12",
+        payload: "(01)00314141999995(13)261101(17)270315(10)LOT42",
+      });
+      addScan({
+        scan_id: "S-02",
+        sku: "MILK-12",
+        payload: "(01)00314141999995(13)261101(17)270315(10)LOT42",
+      });
+    }
+
+    preset.addEventListener("change", () => {
+      const p = presets.find(item => item.id === preset.value);
+      if (p) applyPreset(p);
+    });
+    document.getElementById("addExpected").onclick = () => addExpected();
+    document.getElementById("addScan").onclick = () => addScan();
+    example.addEventListener("change", async () => {
+      if (!example.value) return;
+      const data = await (await fetch("/api/examples/" + example.value)).json();
+      fillTicket(data);
+    });
+
+    document.getElementById("run").onclick = async () => {
+      error.textContent = "";
+      const res = await fetch("/api/lint", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload()),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        error.textContent = data.error || "Lint failed";
+        document.getElementById("log").textContent = "";
+        ["statAccept","statHold","statReject","statStamp"].forEach(id => {
+          const el = document.getElementById(id);
+          el.className = "stat";
+          el.querySelector("b").textContent = "—";
+        });
+        const canvas = document.getElementById("view");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+      renderStats(data);
+      draw(data);
+      renderLog(data);
+    };
+
+    function renderStats(data) {
+      const set = (id, value, cls) => {
+        const el = document.getElementById(id);
+        el.className = "stat " + (cls || "");
+        el.querySelector("b").textContent = value;
+      };
+      set("statAccept", String(data.accepted), "good");
+      set("statHold", String(data.held), data.held ? "warn" : "good");
+      set("statReject", String(data.rejected), data.rejected ? "bad" : "good");
+      const stamp = data.status === "ok" ? "OK" : data.status.toUpperCase();
+      set("statStamp", stamp, data.status === "ok" ? "good" : data.status === "hold" ? "warn" : "bad");
+    }
+
+    function renderLog(data) {
+      const log = document.getElementById("log");
+      const lots = (data.lots || []).map(lot => {
+        return `<div class="${lot.status}">LOT ${lot.sku}  ${lot.status.toUpperCase()}  ${lot.reason}  scanned ${lot.scanned}/${lot.expected_scans}</div>`;
+      }).join("");
+      const rows = (data.decisions || []).map(d => {
+        const ais = (d.elements || []).map(el => `(${el.ai})`).join(" ");
+        return `<div class="${d.status}">${d.scan_id}  ${d.status.toUpperCase()}  ${d.reason}  ${ais}</div>`;
+      }).join("");
+      log.innerHTML = lots + rows;
+    }
+
+    function draw(data) {
+      const canvas = document.getElementById("view");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const plotted = (data.decisions || []).slice(0, 8);
+      ctx.fillStyle = "#e6dcc8";
+      ctx.font = "12px ui-monospace, monospace";
+      if (!plotted.length) {
+        ctx.fillText("No scans to plot.", 32, 48);
+        return;
+      }
+
+      const left = 110;
+      const right = 24;
+      const top = 36;
+      const rowH = Math.min(64, (canvas.height - top - 56) / plotted.length);
+      const width = canvas.width - left - right;
+      const colors = { accept: "#52b788", hold: "#f4a261", reject: "#e76f51" };
+
+      ctx.strokeStyle = "rgba(193,18,31,0.55)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(16, 18);
+      ctx.lineTo(canvas.width - 16, 18);
+      ctx.stroke();
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#e0a106";
+      ctx.fillText("laser", canvas.width - 70, 14);
+
+      plotted.forEach((d, i) => {
+        const y = top + i * rowH;
+        ctx.fillStyle = colors[d.status] || "#e0a106";
+        ctx.font = "11px ui-monospace, monospace";
+        ctx.fillText(d.scan_id, 12, y + 22);
+        ctx.fillStyle = "#9a9184";
+        ctx.fillText(d.reason, 12, y + 38);
+
+        const chips = d.elements && d.elements.length
+          ? d.elements
+          : [{ ai: "—", value: d.reason, title: d.reason, check_ok: null }];
+        const gap = 8;
+        const chipW = Math.max(88, (width - gap * (chips.length + 1)) / chips.length);
+        chips.forEach((el, j) => {
+          const x = left + gap + j * (chipW + gap);
+          const bad = el.check_ok === false;
+          ctx.fillStyle = bad ? "rgba(231,111,81,0.9)" : "rgba(232,232,228,0.12)";
+          ctx.strokeStyle = colors[d.status] || "#e0a106";
+          ctx.fillRect(x, y + 6, chipW, rowH - 16);
+          ctx.strokeRect(x, y + 6, chipW, rowH - 16);
+          ctx.fillStyle = "#efe6d6";
+          ctx.font = "11px ui-monospace, monospace";
+          ctx.fillText(`(${el.ai})`, x + 8, y + 24);
+          const value = String(el.date_iso || el.value || "").slice(0, Math.max(6, Math.floor(chipW / 8) - 2));
+          ctx.fillStyle = "#d8c9ae";
+          ctx.fillText(value, x + 8, y + 40);
+          if (el.check_ok === true) {
+            ctx.fillStyle = "#52b788";
+            ctx.fillText("CHK", x + chipW - 32, y + 24);
+          }
+          if (el.check_ok === false) {
+            ctx.fillStyle = "#e76f51";
+            ctx.fillText("BAD", x + chipW - 32, y + 24);
+          }
+        });
+      });
+
+      const asOf = data.desk && data.desk.as_of;
+      ctx.fillStyle = "#9a9184";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillText(asOf ? `as-of ${asOf}` : "as-of not set", 12, canvas.height - 18);
+      ctx.fillText(data.desk.preset || "", 220, canvas.height - 18);
+    }
+
+    boot();
+  </script>
+</body>
+</html>

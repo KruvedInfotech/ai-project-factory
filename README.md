@@ -56,3 +56,25 @@ PYTHONPATH=src python3 -m loadfit serve --host 127.0.0.1 --port 8765
 ```
 
 Open `http://127.0.0.1:8765`, then **Pack load**. Full detail is in the [LoadFit README](projects/loadfit/README.md).
+
+### Gs1Lint — GS1-128 receiving lint
+
+| | |
+| --- | --- |
+| **Date** | 2026-12-05 |
+| **Intended repo** | `https://github.com/KruvedInfotech/gs1lint` (create this repo, then publish from the staged folder) |
+| **Staged source** | [`projects/gs1lint`](projects/gs1lint/) |
+| **What it is** | Receiving-dock GS1-128 lint. Application Identifiers, check digits, dates, label profiles. |
+
+**How it works (short):** parse parentheses, AIM `]C1`, or FNC1/GS into AIs. SSCC/GTIN/GLN check digits must match. Dates are real YYMMDD (day 00 = whole month). Missing required AIs reject; missing recommended AIs hold; expired food dates reject on dated-case desks. Unknown SKUs reject; extra or missing scans hold.
+
+**How to run (from the staged folder):**
+
+```bash
+cd projects/gs1lint
+PYTHONPATH=src python3 -m gs1lint presets
+PYTHONPATH=src python3 -m gs1lint lint examples/case-ok.json
+PYTHONPATH=src python3 -m gs1lint serve --host 127.0.0.1 --port 8802
+```
+
+Open `http://127.0.0.1:8802`, then **Lint ticket**. Full detail is in the [Gs1Lint README](projects/gs1lint/README.md).
