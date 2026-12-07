@@ -1,0 +1,30 @@
+{
+  "desk": {
+    "id": "DOCK-3",
+    "preset": "inbound_dry",
+    "as_of": "2026-12-07"
+  },
+  "loads": [
+    {
+      "load_id": "IN-4411",
+      "trailer": "TRL-09",
+      "direction": "inbound",
+      "booked": [
+        { "position": "rear", "seal": "B-441188", "kind": "bolt" }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "E-01",
+      "load_id": "IN-4411",
+      "at": "08:12",
+      "action": "inspect",
+      "position": "rear",
+      "seal": "B-441177",
+      "kind": "bolt",
+      "condition": "intact",
+      "clerk": "J. Rao"
+    }
+  ]
+}

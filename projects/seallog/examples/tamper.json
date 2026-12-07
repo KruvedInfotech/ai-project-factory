@@ -1,0 +1,30 @@
+{
+  "desk": {
+    "id": "DOCK-3",
+    "preset": "inbound_dry",
+    "as_of": "2026-12-07"
+  },
+  "loads": [
+    {
+      "load_id": "IN-7702",
+      "trailer": "TRL-44",
+      "direction": "inbound",
+      "booked": [
+        { "position": "rear", "seal": "B-770244", "kind": "bolt" }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "E-01",
+      "load_id": "IN-7702",
+      "at": "09:40",
+      "action": "inspect",
+      "position": "rear",
+      "seal": "B-770244",
+      "kind": "bolt",
+      "condition": "broken",
+      "clerk": "M. Chen"
+    }
+  ]
+}
