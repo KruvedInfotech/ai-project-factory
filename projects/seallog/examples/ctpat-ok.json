@@ -1,0 +1,43 @@
+{
+  "desk": {
+    "id": "BOND-1",
+    "preset": "inbound_ctpat",
+    "as_of": "2026-12-07"
+  },
+  "loads": [
+    {
+      "load_id": "IN-8801",
+      "trailer": "TRL-21",
+      "container": "MSCU1234567",
+      "direction": "inbound",
+      "booked": [
+        { "position": "rear", "seal": "B-880011", "kind": "bolt" },
+        { "position": "kingpin", "seal": "KP-90011", "kind": "bolt" }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "E-01",
+      "load_id": "IN-8801",
+      "at": "07:05",
+      "action": "inspect",
+      "position": "rear",
+      "seal": "B-880011",
+      "kind": "bolt",
+      "condition": "intact",
+      "clerk": "A. Singh"
+    },
+    {
+      "event_id": "E-02",
+      "load_id": "IN-8801",
+      "at": "07:07",
+      "action": "inspect",
+      "position": "kingpin",
+      "seal": "KP-90011",
+      "kind": "bolt",
+      "condition": "intact",
+      "clerk": "A. Singh"
+    }
+  ]
+}

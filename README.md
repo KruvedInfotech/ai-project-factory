@@ -56,3 +56,25 @@ PYTHONPATH=src python3 -m loadfit serve --host 127.0.0.1 --port 8765
 ```
 
 Open `http://127.0.0.1:8765`, then **Pack load**. Full detail is in the [LoadFit README](projects/loadfit/README.md).
+
+### SealLog — trailer seal integrity desk
+
+| | |
+| --- | --- |
+| **Date** | 2026-12-07 |
+| **Intended repo** | `https://github.com/KruvedInfotech/seallog` (create this repo, then publish from the staged folder) |
+| **Staged source** | [`projects/seallog`](projects/seallog/) |
+| **What it is** | Dock seal chain-of-custody. Inspect, break, apply; C-TPAT dual seals; tamper vs mismatch. |
+
+**How it works (short):** inspect booked serials before they are cut. Wrong number rejects; broken inbound is tamper on dry/C-TPAT/reefer desks. C-TPAT needs rear and kingpin; reefer needs rear and recorder. Outbound must apply a fresh seal. Transload inspects inbound, breaks, then applies outbound. Serials are unique on the board.
+
+**How to run (from the staged folder):**
+
+```bash
+cd projects/seallog
+PYTHONPATH=src python3 -m seallog presets
+PYTHONPATH=src python3 -m seallog check examples/inbound-ok.json
+PYTHONPATH=src python3 -m seallog serve --host 127.0.0.1 --port 8803
+```
+
+Open `http://127.0.0.1:8803`, then **Check seals**. Full detail is in the [SealLog README](projects/seallog/README.md).

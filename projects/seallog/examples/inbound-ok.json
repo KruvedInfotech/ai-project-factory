@@ -1,0 +1,49 @@
+{
+  "desk": {
+    "id": "DOCK-3",
+    "preset": "inbound_dry",
+    "as_of": "2026-12-07"
+  },
+  "loads": [
+    {
+      "load_id": "IN-4411",
+      "trailer": "TRL-09",
+      "direction": "inbound",
+      "booked": [
+        { "position": "rear", "seal": "B-441188", "kind": "bolt" }
+      ]
+    },
+    {
+      "load_id": "IN-4412",
+      "trailer": "TRL-11",
+      "direction": "inbound",
+      "booked": [
+        { "position": "rear", "seal": "B-441199", "kind": "bolt" }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "event_id": "E-01",
+      "load_id": "IN-4411",
+      "at": "08:12",
+      "action": "inspect",
+      "position": "rear",
+      "seal": "B-441188",
+      "kind": "bolt",
+      "condition": "intact",
+      "clerk": "J. Rao"
+    },
+    {
+      "event_id": "E-02",
+      "load_id": "IN-4412",
+      "at": "08:18",
+      "action": "inspect",
+      "position": "rear",
+      "seal": "B-441199",
+      "kind": "bolt",
+      "condition": "intact",
+      "clerk": "J. Rao"
+    }
+  ]
+}

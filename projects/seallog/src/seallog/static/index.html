@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SealLog — seal integrity desk</title>
+  <style>
+    :root {
+      --ink: #16181c;
+      --paper: #d5dbe3;
+      --board: #b7c0cc;
+      --tape: #c9a227;
+      --wax: #9b2226;
+      --ok: #2d6a4f;
+      --hold: #bc6c25;
+      --line: rgba(22, 24, 28, 0.18);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(155, 34, 38, 0.10), transparent 140px),
+        repeating-linear-gradient(90deg, transparent 0 47px, rgba(22,24,28,0.04) 47px 48px),
+        var(--paper);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      padding: 28px 32px 18px;
+      border-bottom: 3px solid var(--ink);
+    }
+    header h1 {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 28px;
+      margin: 0;
+    }
+    header p { margin: 6px 0 0; max-width: 58ch; }
+    .stamp {
+      border: 2px solid var(--wax);
+      color: var(--wax);
+      padding: 8px 12px;
+      font-family: ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 12px;
+      transform: rotate(-2deg);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+      gap: 24px;
+      padding: 24px 32px 48px;
+    }
+    section {
+      background: rgba(255, 252, 245, 0.78);
+      border: 1px solid var(--line);
+      padding: 16px;
+      min-width: 0;
+    }
+    h2 {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0 0 12px;
+    }
+    label { display: block; font-size: 13px; margin: 10px 0 4px; }
+    select, input, button {
+      font: inherit;
+      color: inherit;
+    }
+    select, input[type="text"], input[type="number"], input[type="date"], input[type="time"] {
+      width: 100%;
+      border: 1px solid var(--ink);
+      background: #fffaf0;
+      padding: 8px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .checks { display: flex; gap: 16px; margin: 12px 0; font-size: 14px; }
+    .table-wrap { overflow-x: auto; max-width: 100%; }
+    table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 5px 3px; text-align: left; }
+    td input, td select { width: 100%; padding: 4px; min-width: 48px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button {
+      border: 2px solid var(--ink);
+      background: var(--tape);
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.ghost { background: transparent; }
+    button:hover { filter: brightness(1.05); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      padding: 10px;
+      background: #fffaf0;
+    }
+    .stat b { display: block; font-size: 22px; font-family: ui-monospace, monospace; }
+    .stat.bad b { color: var(--wax); }
+    .stat.warn b { color: var(--hold); }
+    .stat.good b { color: var(--ok); }
+    canvas {
+      width: 100%;
+      height: 440px;
+      border: 1px solid var(--ink);
+      background: #12151a;
+    }
+    .log { margin-top: 12px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .log .accept { color: var(--ok); }
+    .log .hold { color: var(--hold); }
+    .log .reject { color: var(--wax); }
+    .error { color: var(--wax); min-height: 1.2em; margin: 8px 0 0; }
+    @media (max-width: 960px) {
+      main { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+      header { padding: 20px 16px; flex-direction: column; align-items: start; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      table { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>SealLog</h1>
+      <p>Inspect booked trailer seals before they are cut. C-TPAT needs rear and kingpin. Broken inbound is tamper. Outbound must apply a fresh serial.</p>
+    </div>
+    <div class="stamp">Chain of custody · not a YMS</div>
+  </header>
+  <main>
+    <section>
+      <h2>Desk</h2>
+      <label for="preset">Preset</label>
+      <select id="preset"></select>
+      <div class="row">
+        <div>
+          <label for="deskId">Desk id</label>
+          <input id="deskId" type="text" value="DOCK-3" />
+        </div>
+        <div>
+          <label for="example">Load example</label>
+          <select id="example">
+            <option value="">Choose…</option>
+          </select>
+        </div>
+      </div>
+      <div class="row3">
+        <div>
+          <label for="asOf">As-of date</label>
+          <input id="asOf" type="date" value="2026-12-07" />
+        </div>
+        <div class="checks" style="align-items:end; margin:0; padding-bottom:8px">
+          <label><input id="brokenReject" type="checkbox" /> Broken rejects</label>
+        </div>
+        <div>
+          <p id="direction" style="font-size:12px; opacity:0.8; margin: 28px 0 0"></p>
+        </div>
+      </div>
+      <p id="rule" style="font-size:12px; opacity:0.8"></p>
+
+      <h2>Loads</h2>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Load</th><th>Trailer</th><th>Direction</th><th>Position</th><th>Seal</th><th>Kind</th>
+          </tr>
+        </thead>
+        <tbody id="loads"></tbody>
+      </table>
+      </div>
+      <div class="actions">
+        <button type="button" class="ghost" id="addLoad">Add booked seal</button>
+      </div>
+
+      <h2 style="margin-top:18px">Events</h2>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Event</th><th>Load</th><th>At</th><th>Action</th><th>Pos</th>
+            <th>Seal</th><th>Kind</th><th>Condition</th><th>Clerk</th><th>Reason</th>
+          </tr>
+        </thead>
+        <tbody id="events"></tbody>
+      </table>
+      </div>
+      <p class="error" id="error"></p>
+      <div class="actions">
+        <button type="button" class="ghost" id="addEvent">Add event</button>
+        <button type="button" id="run">Check seals</button>
+      </div>
+    </section>
+    <section>
+      <h2>Seal board</h2>
+      <div class="stats">
+        <div class="stat" id="statAccept"><span>Accepted</span><b>—</b></div>
+        <div class="stat" id="statHold"><span>Hold</span><b>—</b></div>
+        <div class="stat" id="statReject"><span>Reject</span><b>—</b></div>
+        <div class="stat" id="statStamp"><span>Ticket</span><b>—</b></div>
+      </div>
+      <canvas id="view" width="1100" height="520" aria-label="Trailer seal board"></canvas>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+  <script>
+    const preset = document.getElementById("preset");
+    const example = document.getElementById("example");
+    const error = document.getElementById("error");
+    const loads = document.getElementById("loads");
+    const events = document.getElementById("events");
+    let presets = [];
+    let rule = "";
+
+    const POS = ["rear", "side", "kingpin", "recorder", "rail"];
+    const KINDS = ["bolt", "cable", "indicative", "recorder"];
+    const ACTIONS = ["inspect", "apply", "break", "replace"];
+    const CONDITIONS = ["intact", "broken", "missing", "mismatch"];
+    const DIRS = ["inbound", "outbound", "transload"];
+
+    function options(list, value) {
+      return list.map(item =>
+        `<option${item === value ? " selected" : ""}>${item}</option>`
+      ).join("");
+    }
+
+    function addLoad(row = {}) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input data-k="load_id" value="${row.load_id || ""}" /></td>
+        <td><input data-k="trailer" value="${row.trailer || ""}" /></td>
+        <td><select data-k="direction">${options(DIRS, row.direction || "inbound")}</select></td>
+        <td><select data-k="position">${options(POS, row.position || "rear")}</select></td>
+        <td><input data-k="seal" value="${row.seal || ""}" /></td>
+        <td><select data-k="kind">${options(KINDS, row.kind || "bolt")}</select></td>
+      `;
+      loads.appendChild(tr);
+    }
+
+    function addEvent(row = {}) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input data-k="event_id" value="${row.event_id || ""}" /></td>
+        <td><input data-k="load_id" value="${row.load_id || ""}" /></td>
+        <td><input data-k="at" type="time" value="${row.at || "08:00"}" /></td>
+        <td><select data-k="action">${options(ACTIONS, row.action || "inspect")}</select></td>
+        <td><select data-k="position">${options(POS, row.position || "rear")}</select></td>
+        <td><input data-k="seal" value="${row.seal || ""}" /></td>
+        <td><select data-k="kind">${options(["", ...KINDS], row.kind || "bolt")}</select></td>
+        <td><select data-k="condition">${options(CONDITIONS, row.condition || "intact")}</select></td>
+        <td><input data-k="clerk" value="${row.clerk || ""}" /></td>
+        <td><input data-k="reason" value="${row.reason || ""}" /></td>
+      `;
+      events.appendChild(tr);
+    }
+
+    function readTable(tbody) {
+      return [...tbody.querySelectorAll("tr")].map(tr => {
+        const row = {};
+        tr.querySelectorAll("[data-k]").forEach(el => {
+          const key = el.getAttribute("data-k");
+          if (el.type === "checkbox") row[key] = el.checked;
+          else row[key] = el.value.trim();
+        });
+        return row;
+      });
+    }
+
+    function applyPreset(p) {
+      document.getElementById("brokenReject").checked = p.broken_is_reject;
+      document.getElementById("direction").textContent =
+        `${p.direction} · need ${p.required.join(", ")}`;
+    }
+
+    function payload() {
+      const grouped = new Map();
+      readTable(loads).forEach(row => {
+        if (!row.load_id) return;
+        if (!grouped.has(row.load_id)) {
+          grouped.set(row.load_id, {
+            load_id: row.load_id,
+            trailer: row.trailer,
+            direction: row.direction,
+            booked: [],
+          });
+        }
+        const load = grouped.get(row.load_id);
+        if (row.trailer) load.trailer = row.trailer;
+        if (row.direction) load.direction = row.direction;
+        if (row.position && row.seal) {
+          load.booked.push({ position: row.position, seal: row.seal, kind: row.kind });
+        }
+      });
+      return {
+        desk: {
+          id: document.getElementById("deskId").value.trim() || "DOCK-3",
+          preset: preset.value,
+          as_of: document.getElementById("asOf").value || null,
+          broken_is_reject: document.getElementById("brokenReject").checked,
+        },
+        loads: [...grouped.values()],
+        events: readTable(events).filter(r => r.event_id).map(r => ({
+          event_id: r.event_id,
+          load_id: r.load_id,
+          at: r.at,
+          action: r.action,
+          position: r.position,
+          seal: r.seal,
+          kind: r.kind,
+          condition: r.condition,
+          clerk: r.clerk,
+          reason: r.reason,
+        })),
+      };
+    }
+
+    function fillTicket(data) {
+      if (data.desk?.preset) preset.value = data.desk.preset;
+      const chosen = presets.find(p => p.id === preset.value);
+      if (chosen) applyPreset(chosen);
+      if (data.desk?.id) document.getElementById("deskId").value = data.desk.id;
+      if (data.desk?.as_of) document.getElementById("asOf").value = data.desk.as_of;
+      if (data.desk?.broken_is_reject != null) {
+        document.getElementById("brokenReject").checked = data.desk.broken_is_reject;
+      }
+      loads.innerHTML = "";
+      (data.loads || []).forEach(load => {
+        const booked = load.booked && load.booked.length ? load.booked : [{ position: "rear", seal: "", kind: "bolt" }];
+        booked.forEach(item => addLoad({
+          load_id: load.load_id,
+          trailer: load.trailer,
+          direction: load.direction,
+          position: item.position,
+          seal: item.seal,
+          kind: item.kind,
+        }));
+      });
+      events.innerHTML = "";
+      (data.events || []).forEach(addEvent);
+    }
+
+    async function boot() {
+      const body = await (await fetch("/api/presets")).json();
+      presets = body.policies;
+      rule = body.rule || "";
+      document.getElementById("rule").textContent = rule;
+      presets.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.name} · ${p.required.join("+")}`;
+        preset.appendChild(opt);
+      });
+      preset.value = "inbound_dry";
+      applyPreset(presets.find(p => p.id === "inbound_dry"));
+      const examples = await (await fetch("/api/examples")).json();
+      examples.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name.replace(".json", "").replaceAll("-", " ");
+        example.appendChild(opt);
+      });
+      addLoad({ load_id: "IN-4411", trailer: "TRL-09", direction: "inbound", position: "rear", seal: "B-441188", kind: "bolt" });
+      addLoad({ load_id: "IN-4412", trailer: "TRL-11", direction: "inbound", position: "rear", seal: "B-441199", kind: "bolt" });
+      addEvent({ event_id: "E-01", load_id: "IN-4411", at: "08:12", action: "inspect", position: "rear", seal: "B-441188", kind: "bolt", condition: "intact", clerk: "J. Rao" });
+      addEvent({ event_id: "E-02", load_id: "IN-4412", at: "08:18", action: "inspect", position: "rear", seal: "B-441199", kind: "bolt", condition: "intact", clerk: "J. Rao" });
+    }
+
+    preset.addEventListener("change", () => {
+      const p = presets.find(item => item.id === preset.value);
+      if (p) applyPreset(p);
+    });
+    document.getElementById("addLoad").onclick = () => addLoad();
+    document.getElementById("addEvent").onclick = () => addEvent();
+    example.addEventListener("change", async () => {
+      if (!example.value) return;
+      const data = await (await fetch("/api/examples/" + example.value)).json();
+      fillTicket(data);
+    });
+
+    document.getElementById("run").onclick = async () => {
+      error.textContent = "";
+      const res = await fetch("/api/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload()),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        error.textContent = data.error || "Check failed";
+        document.getElementById("log").textContent = "";
+        ["statAccept","statHold","statReject","statStamp"].forEach(id => {
+          const el = document.getElementById(id);
+          el.className = "stat";
+          el.querySelector("b").textContent = "—";
+        });
+        const canvas = document.getElementById("view");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+      renderStats(data);
+      draw(data);
+      renderLog(data);
+    };
+
+    function renderStats(data) {
+      const set = (id, value, cls) => {
+        const el = document.getElementById(id);
+        el.className = "stat " + (cls || "");
+        el.querySelector("b").textContent = value;
+      };
+      set("statAccept", String(data.accepted), "good");
+      set("statHold", String(data.held), data.held ? "warn" : "good");
+      set("statReject", String(data.rejected), data.rejected ? "bad" : "good");
+      const stamp = data.status === "ok" ? "OK" : data.status.toUpperCase();
+      set("statStamp", stamp, data.status === "ok" ? "good" : data.status === "hold" ? "warn" : "bad");
+    }
+
+    function renderLog(data) {
+      const log = document.getElementById("log");
+      const lots = (data.loads || []).map(load => {
+        return `<div class="${load.status}">LOAD ${load.load_id}  ${load.trailer}  ${load.status.toUpperCase()}  ${load.reason}</div>`;
+      }).join("");
+      const rows = (data.decisions || []).map(d => {
+        return `<div class="${d.status}">${d.at}  ${d.event_id}  ${d.action}  ${d.position}  ${d.seal || "—"}  ${d.status.toUpperCase()}  ${d.reason}</div>`;
+      }).join("");
+      log.innerHTML = lots + rows;
+    }
+
+    function colorFor(status) {
+      if (status === "accept" || status === "ok") return "#52b788";
+      if (status === "hold") return "#f4a261";
+      if (status === "reject") return "#e76f51";
+      return "#6c757d";
+    }
+
+    function draw(data) {
+      const canvas = document.getElementById("view");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const board = (data.board || data.loads || []).slice(0, 4);
+      ctx.fillStyle = "#d5dbe3";
+      ctx.font = "12px ui-monospace, monospace";
+      if (!board.length) {
+        ctx.fillText("No loads to plot.", 32, 48);
+        return;
+      }
+
+      const top = 28;
+      const rowH = Math.min(118, (canvas.height - 70) / board.length);
+      board.forEach((load, i) => {
+        const y = top + i * rowH;
+        drawTrailer(ctx, 24, y + 8, canvas.width - 48, rowH - 16, load);
+      });
+
+      const asOf = data.desk && data.desk.as_of;
+      ctx.fillStyle = "#8b93a0";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillText(asOf ? `as-of ${asOf}` : "as-of not set", 12, canvas.height - 18);
+      ctx.fillText(data.desk.preset || "", 220, canvas.height - 18);
+    }
+
+    function drawTrailer(ctx, x, y, w, h, load) {
+      const statusColor = colorFor(load.status);
+      ctx.fillStyle = statusColor;
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillText(`${load.load_id}  ${load.trailer}`, x, y + 12);
+
+      const boxX = x + 90;
+      const boxY = y + 20;
+      const boxW = Math.min(520, w - 120);
+      const boxH = Math.max(44, h - 36);
+      ctx.fillStyle = "#2a313c";
+      ctx.fillRect(boxX, boxY, boxW, boxH);
+      ctx.strokeStyle = "#c9a227";
+      ctx.strokeRect(boxX, boxY, boxW, boxH);
+      ctx.fillStyle = "#1b2028";
+      ctx.fillRect(boxX - 54, boxY + 8, 54, boxH - 16);
+      ctx.strokeStyle = "#8b93a0";
+      ctx.strokeRect(boxX - 54, boxY + 8, 54, boxH - 16);
+      ctx.beginPath();
+      ctx.arc(boxX - 20, boxY + boxH + 6, 8, 0, Math.PI * 2);
+      ctx.arc(boxX + boxW * 0.22, boxY + boxH + 6, 8, 0, Math.PI * 2);
+      ctx.arc(boxX + boxW * 0.78, boxY + boxH + 6, 8, 0, Math.PI * 2);
+      ctx.fillStyle = "#3d4552";
+      ctx.fill();
+
+      const pads = {
+        kingpin: { px: boxX - 28, py: boxY + boxH - 8 },
+        recorder: { px: boxX + boxW * 0.35, py: boxY + 8 },
+        side: { px: boxX + boxW * 0.58, py: boxY + boxH * 0.45 },
+        rail: { px: boxX + boxW * 0.2, py: boxY + 8 },
+        rear: { px: boxX + boxW - 18, py: boxY + boxH * 0.45 },
+      };
+      const byPos = {};
+      (load.positions || []).forEach(p => { byPos[p.position] = p; });
+      Object.keys(pads).forEach(name => {
+        const p = byPos[name];
+        if (!p && !(load.direction && ["rear", "kingpin", "recorder"].includes(name))) return;
+        if (!p && name !== "rear") return;
+        const loc = pads[name];
+        const color = colorFor(p ? p.status : "empty");
+        ctx.beginPath();
+        ctx.arc(loc.px, loc.py, 9, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = "#efe6d6";
+        ctx.stroke();
+        ctx.fillStyle = "#d5dbe3";
+        ctx.font = "10px ui-monospace, monospace";
+        const label = p && p.seal ? `${name} ${p.seal}` : name;
+        ctx.fillText(label, loc.px + 12, loc.py + 4);
+      });
+    }
+
+    boot();
+  </script>
+</body>
+</html>

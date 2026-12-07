@@ -1,0 +1,28 @@
+{
+  "desk": {
+    "id": "SHIP-2",
+    "preset": "outbound_ship",
+    "as_of": "2026-12-07"
+  },
+  "loads": [
+    {
+      "load_id": "OUT-5501",
+      "trailer": "TRL-30",
+      "direction": "outbound",
+      "booked": []
+    }
+  ],
+  "events": [
+    {
+      "event_id": "E-01",
+      "load_id": "OUT-5501",
+      "at": "14:05",
+      "action": "apply",
+      "position": "rear",
+      "seal": "B-550011",
+      "kind": "bolt",
+      "clerk": "M. Chen",
+      "reason": "dispatch"
+    }
+  ]
+}
