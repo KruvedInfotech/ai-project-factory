@@ -1,0 +1,27 @@
+{
+  "desk": {
+    "id": "COLD-1",
+    "preset": "frozen_dc",
+    "as_of": "2026-12-09"
+  },
+  "lots": [
+    {
+      "lot_id": "LOT-1804",
+      "sku": "BERR-IQF",
+      "band": "frozen",
+      "logger": "L-1804",
+      "trailer": "REEF-22",
+      "pulp_c": -16.8,
+      "dwell_minutes": 7
+    }
+  ],
+  "samples": [
+    {"lot_id": "LOT-1804", "at": "06:00", "temp_c": -18.0, "probe": "product"},
+    {"lot_id": "LOT-1804", "at": "06:15", "temp_c": -18.2, "probe": "product"},
+    {"lot_id": "LOT-1804", "at": "06:30", "temp_c": -10.0, "probe": "product"},
+    {"lot_id": "LOT-1804", "at": "06:45", "temp_c": -8.5, "probe": "product"},
+    {"lot_id": "LOT-1804", "at": "07:00", "temp_c": -8.0, "probe": "product"},
+    {"lot_id": "LOT-1804", "at": "07:15", "temp_c": -9.2, "probe": "product"},
+    {"lot_id": "LOT-1804", "at": "07:30", "temp_c": -17.5, "probe": "product"}
+  ]
+}

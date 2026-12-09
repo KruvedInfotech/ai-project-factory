@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TempHold — cold-chain excursion desk</title>
+  <style>
+    :root {
+      --ink: #0e2a36;
+      --paper: #d4e6ee;
+      --board: #b7d0db;
+      --tape: #2f93a5;
+      --alarm: #c23b4a;
+      --ok: #1f7a5c;
+      --hold: #c47a1a;
+      --line: rgba(14, 42, 54, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(47, 147, 165, 0.18), transparent 160px),
+        repeating-linear-gradient(90deg, transparent 0 47px, rgba(14,42,54,0.04) 47px 48px),
+        var(--paper);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      padding: 28px 32px 18px;
+      border-bottom: 3px solid var(--ink);
+    }
+    header h1 {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 28px;
+      margin: 0;
+    }
+    header p { margin: 6px 0 0; max-width: 62ch; }
+    .stamp {
+      border: 2px solid var(--tape);
+      color: var(--tape);
+      padding: 8px 12px;
+      font-family: ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 12px;
+      transform: rotate(-2deg);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+      gap: 24px;
+      padding: 24px 32px 48px;
+    }
+    section {
+      background: rgba(255, 252, 245, 0.78);
+      border: 1px solid var(--line);
+      padding: 16px;
+      min-width: 0;
+    }
+    h2 {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0 0 12px;
+    }
+    label { display: block; font-size: 13px; margin: 10px 0 4px; }
+    select, input, button { font: inherit; color: inherit; }
+    select, input[type="text"], input[type="number"], input[type="date"], input[type="time"] {
+      width: 100%;
+      border: 1px solid var(--ink);
+      background: #f4fbfd;
+      padding: 8px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .table-wrap { overflow-x: auto; max-width: 100%; }
+    table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 5px 3px; text-align: left; }
+    td input, td select { width: 100%; padding: 4px; min-width: 48px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button {
+      border: 2px solid var(--ink);
+      background: var(--tape);
+      color: #f4fbfd;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.ghost { background: transparent; color: var(--ink); }
+    button:hover { filter: brightness(1.05); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      padding: 10px;
+      background: #f4fbfd;
+    }
+    .stat b { display: block; font-size: 22px; font-family: ui-monospace, monospace; }
+    .stat.bad b { color: var(--alarm); }
+    .stat.warn b { color: var(--hold); }
+    .stat.good b { color: var(--ok); }
+    canvas {
+      width: 100%;
+      height: 440px;
+      border: 1px solid var(--ink);
+      background: #10242d;
+    }
+    .log { margin-top: 12px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .log .accept { color: var(--ok); }
+    .log .hold { color: var(--hold); }
+    .log .reject { color: var(--alarm); }
+    .error { color: var(--alarm); min-height: 1.2em; margin: 8px 0 0; }
+    @media (max-width: 960px) {
+      main { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+      header { padding: 20px 16px; flex-direction: column; align-items: start; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      table { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>TempHold</h1>
+      <p>Check inbound logger strips against the product band. Recovered door-open spikes hold. Sustained excursions, pulp misses, and pharma MKT reject.</p>
+    </div>
+    <div class="stamp">Cold chain · not a WMS</div>
+  </header>
+  <main>
+    <section>
+      <h2>Desk</h2>
+      <label for="preset">Preset</label>
+      <select id="preset"></select>
+      <div class="row">
+        <div>
+          <label for="deskId">Desk id</label>
+          <input id="deskId" type="text" value="COLD-1" />
+        </div>
+        <div>
+          <label for="example">Load example</label>
+          <select id="example">
+            <option value="">Choose…</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="asOf">As-of date</label>
+          <input id="asOf" type="date" value="2026-12-09" />
+        </div>
+        <div>
+          <p id="policy" style="font-size:12px; opacity:0.8; margin: 28px 0 0"></p>
+        </div>
+      </div>
+      <p id="rule" style="font-size:12px; opacity:0.8"></p>
+
+      <h2>Lots</h2>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Lot</th><th>SKU</th><th>Band</th><th>Logger</th>
+            <th>Trailer</th><th>Pulp °C</th><th>Dwell min</th>
+          </tr>
+        </thead>
+        <tbody id="lots"></tbody>
+      </table>
+      </div>
+      <div class="actions">
+        <button type="button" class="ghost" id="addLot">Add lot</button>
+      </div>
+
+      <h2 style="margin-top:18px">Logger samples</h2>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Lot</th><th>At</th><th>Temp °C</th><th>Probe</th>
+          </tr>
+        </thead>
+        <tbody id="samples"></tbody>
+      </table>
+      </div>
+      <p class="error" id="error"></p>
+      <div class="actions">
+        <button type="button" class="ghost" id="addSample">Add sample</button>
+        <button type="button" id="run">Check loggers</button>
+      </div>
+    </section>
+    <section>
+      <h2>Logger strip</h2>
+      <div class="stats">
+        <div class="stat" id="statAccept"><span>Accepted</span><b>—</b></div>
+        <div class="stat" id="statHold"><span>Hold</span><b>—</b></div>
+        <div class="stat" id="statReject"><span>Reject</span><b>—</b></div>
+        <div class="stat" id="statStamp"><span>Ticket</span><b>—</b></div>
+      </div>
+      <canvas id="view" width="1100" height="520" aria-label="Temperature logger strip"></canvas>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+  <script>
+    const preset = document.getElementById("preset");
+    const example = document.getElementById("example");
+    const error = document.getElementById("error");
+    const lots = document.getElementById("lots");
+    const samples = document.getElementById("samples");
+    let presets = [];
+    let bands = [];
+    let rule = "";
+
+    const PROBES = ["product", "air"];
+
+    function options(list, value) {
+      return list.map(item =>
+        `<option${item === value ? " selected" : ""}>${item}</option>`
+      ).join("");
+    }
+
+    function addLot(row = {}) {
+      const tr = document.createElement("tr");
+      const bandIds = bands.map(b => b.id);
+      tr.innerHTML = `
+        <td><input data-k="lot_id" value="${row.lot_id || ""}" /></td>
+        <td><input data-k="sku" value="${row.sku || ""}" /></td>
+        <td><select data-k="band">${options(bandIds, row.band || "frozen")}</select></td>
+        <td><input data-k="logger" value="${row.logger || ""}" /></td>
+        <td><input data-k="trailer" value="${row.trailer || ""}" /></td>
+        <td><input data-k="pulp_c" type="number" step="0.1" value="${row.pulp_c ?? ""}" /></td>
+        <td><input data-k="dwell_minutes" type="number" value="${row.dwell_minutes ?? ""}" /></td>
+      `;
+      lots.appendChild(tr);
+    }
+
+    function addSample(row = {}) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input data-k="lot_id" value="${row.lot_id || ""}" /></td>
+        <td><input data-k="at" type="time" value="${row.at || "08:00"}" /></td>
+        <td><input data-k="temp_c" type="number" step="0.1" value="${row.temp_c ?? ""}" /></td>
+        <td><select data-k="probe">${options(PROBES, row.probe || "product")}</select></td>
+      `;
+      samples.appendChild(tr);
+    }
+
+    function readTable(tbody) {
+      return [...tbody.querySelectorAll("tr")].map(tr => {
+        const row = {};
+        tr.querySelectorAll("[data-k]").forEach(el => {
+          row[el.getAttribute("data-k")] = el.value.trim();
+        });
+        return row;
+      });
+    }
+
+    function applyPreset(p) {
+      document.getElementById("policy").textContent =
+        `${p.name} · settle ${p.settle_minutes} · grace ${p.grace_minutes} · reject ${p.reject_minutes} · cap ${p.cumulative_cap}`;
+    }
+
+    function payload() {
+      return {
+        desk: {
+          id: document.getElementById("deskId").value.trim() || "COLD-1",
+          preset: preset.value,
+          as_of: document.getElementById("asOf").value || null,
+        },
+        lots: readTable(lots).filter(r => r.lot_id).map(r => ({
+          lot_id: r.lot_id,
+          sku: r.sku,
+          band: r.band,
+          logger: r.logger,
+          trailer: r.trailer,
+          pulp_c: r.pulp_c === "" ? null : Number(r.pulp_c),
+          dwell_minutes: r.dwell_minutes === "" ? null : Number(r.dwell_minutes),
+        })),
+        samples: readTable(samples).filter(r => r.lot_id && r.at && r.temp_c !== "").map(r => ({
+          lot_id: r.lot_id,
+          at: r.at,
+          temp_c: Number(r.temp_c),
+          probe: r.probe,
+        })),
+      };
+    }
+
+    function fillTicket(data) {
+      if (data.desk?.preset) preset.value = data.desk.preset;
+      const chosen = presets.find(p => p.id === preset.value);
+      if (chosen) applyPreset(chosen);
+      if (data.desk?.id) document.getElementById("deskId").value = data.desk.id;
+      if (data.desk?.as_of) document.getElementById("asOf").value = data.desk.as_of;
+      lots.innerHTML = "";
+      (data.lots || []).forEach(addLot);
+      samples.innerHTML = "";
+      (data.samples || []).forEach(addSample);
+    }
+
+    async function boot() {
+      const body = await (await fetch("/api/presets")).json();
+      presets = body.policies;
+      bands = body.bands;
+      rule = body.rule || "";
+      document.getElementById("rule").textContent = rule;
+      presets.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.name} · ${p.default_band}`;
+        preset.appendChild(opt);
+      });
+      preset.value = "frozen_dc";
+      applyPreset(presets.find(p => p.id === "frozen_dc"));
+      const examples = await (await fetch("/api/examples")).json();
+      examples.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name.replace(".json", "").replaceAll("-", " ");
+        example.appendChild(opt);
+      });
+      addLot({ lot_id: "LOT-1001", sku: "PEAS-IQF", band: "frozen", logger: "L-4411", trailer: "REEF-09", pulp_c: -17.4, dwell_minutes: 6 });
+      addLot({ lot_id: "LOT-1002", sku: "FRIES-9MM", band: "frozen", logger: "L-4412", trailer: "REEF-11", pulp_c: -18.1, dwell_minutes: 8 });
+      const seed = [-17.2,-18.1,-17.9,-18.4,-17.6,-18.0,-17.8,-18.2,-17.5];
+      seed.forEach((temp, i) => {
+        const m = i * 15;
+        const at = `${String(6 + Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
+        addSample({ lot_id: "LOT-1001", at, temp_c: temp, probe: "product" });
+      });
+      const seed2 = [-18.6,-18.3,-17.9,-18.0,-17.7,-18.4,-18.1,-17.8];
+      seed2.forEach((temp, i) => {
+        const m = 5 + i * 15;
+        const at = `${String(6 + Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
+        addSample({ lot_id: "LOT-1002", at, temp_c: temp, probe: "product" });
+      });
+    }
+
+    preset.addEventListener("change", () => {
+      const p = presets.find(item => item.id === preset.value);
+      if (p) applyPreset(p);
+    });
+    document.getElementById("addLot").onclick = () => addLot();
+    document.getElementById("addSample").onclick = () => addSample();
+    example.addEventListener("change", async () => {
+      if (!example.value) return;
+      const data = await (await fetch("/api/examples/" + example.value)).json();
+      fillTicket(data);
+    });
+
+    document.getElementById("run").onclick = async () => {
+      error.textContent = "";
+      const res = await fetch("/api/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload()),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        error.textContent = data.error || "Check failed";
+        document.getElementById("log").textContent = "";
+        ["statAccept","statHold","statReject","statStamp"].forEach(id => {
+          const el = document.getElementById(id);
+          el.className = "stat";
+          el.querySelector("b").textContent = "—";
+        });
+        const canvas = document.getElementById("view");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+      renderStats(data);
+      draw(data);
+      renderLog(data);
+    };
+
+    function renderStats(data) {
+      const set = (id, value, cls) => {
+        const el = document.getElementById(id);
+        el.className = "stat " + (cls || "");
+        el.querySelector("b").textContent = value;
+      };
+      set("statAccept", String(data.accepted), "good");
+      set("statHold", String(data.held), data.held ? "warn" : "good");
+      set("statReject", String(data.rejected), data.rejected ? "bad" : "good");
+      const stamp = data.status === "ok" ? "OK" : data.status.toUpperCase();
+      set("statStamp", stamp, data.status === "ok" ? "good" : data.status === "hold" ? "warn" : "bad");
+    }
+
+    function renderLog(data) {
+      const log = document.getElementById("log");
+      const lotsHtml = (data.lots || []).map(lot => {
+        const mkt = lot.mkt_c == null ? "" : `  MKT ${lot.mkt_c}`;
+        return `<div class="${lot.status}">LOT ${lot.lot_id}  ${lot.sku}  ${lot.status.toUpperCase()}  ${lot.reason}  out ${lot.minutes_out} min${mkt}</div>`;
+      }).join("");
+      log.innerHTML = lotsHtml;
+    }
+
+    function minutes(at) {
+      const parts = (at || "00:00").split(":");
+      return Number(parts[0]) * 60 + Number(parts[1] || 0);
+    }
+
+    function colorFor(status) {
+      if (status === "accept" || status === "ok") return "#52b788";
+      if (status === "hold") return "#e9c46a";
+      if (status === "reject") return "#e76f51";
+      return "#6c757d";
+    }
+
+    function draw(data) {
+      const canvas = document.getElementById("view");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const board = (data.board || data.lots || []).slice(0, 4);
+      if (!board.length) {
+        ctx.fillStyle = "#9bb8c4";
+        ctx.font = "12px ui-monospace, monospace";
+        ctx.fillText("No lots to plot.", 32, 48);
+        return;
+      }
+      const top = 16;
+      const rowH = (canvas.height - 40) / board.length;
+      board.forEach((lot, i) => {
+        drawStrip(ctx, 16, top + i * rowH, canvas.width - 32, rowH - 12, lot, data.desk);
+      });
+      const asOf = data.desk && data.desk.as_of;
+      ctx.fillStyle = "#7fa3b0";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillText(asOf ? `as-of ${asOf}` : "as-of not set", 12, canvas.height - 12);
+      ctx.fillText(data.desk.preset || "", 220, canvas.height - 12);
+    }
+
+    function drawStrip(ctx, x, y, w, h, lot, desk) {
+      ctx.fillStyle = colorFor(lot.status);
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillText(`${lot.lot_id}  ${lot.sku}  ${lot.band}  ${lot.reason}`, x, y + 12);
+
+      const plotX = x + 8;
+      const plotY = y + 22;
+      const plotW = w - 16;
+      const plotH = h - 36;
+      ctx.fillStyle = "#16323c";
+      ctx.fillRect(plotX, plotY, plotW, plotH);
+      ctx.strokeStyle = "#2f93a5";
+      ctx.strokeRect(plotX, plotY, plotW, plotH);
+
+      const series = (lot.series || []).filter(p => p.probe === lot.used_probe || !lot.used_probe);
+      if (!series.length) {
+        ctx.fillStyle = "#7fa3b0";
+        ctx.fillText("no samples", plotX + 10, plotY + 20);
+        return;
+      }
+      const band = (bands || []).find(b => b.id === lot.band) || { min_c: -25, max_c: -15 };
+      const temps = series.map(p => p.temp_c).concat([band.min_c, band.max_c]);
+      const tMin = Math.min(...temps) - 2;
+      const tMax = Math.max(...temps) + 2;
+      const times = series.map(p => minutes(p.at));
+      const x0 = Math.min(...times);
+      const x1 = Math.max(...times);
+      const xSpan = Math.max(1, x1 - x0);
+      const yAt = (temp) => plotY + plotH - ((temp - tMin) / (tMax - tMin)) * plotH;
+      const xAt = (at) => plotX + ((minutes(at) - x0) / xSpan) * plotW;
+
+      const yMax = yAt(band.max_c);
+      const yMin = yAt(band.min_c);
+      ctx.fillStyle = "rgba(47, 147, 165, 0.22)";
+      ctx.fillRect(plotX, yMax, plotW, yMin - yMax);
+      ctx.strokeStyle = "rgba(82, 183, 136, 0.7)";
+      ctx.beginPath();
+      ctx.moveTo(plotX, yMax);
+      ctx.lineTo(plotX + plotW, yMax);
+      ctx.moveTo(plotX, yMin);
+      ctx.lineTo(plotX + plotW, yMin);
+      ctx.stroke();
+
+      ctx.beginPath();
+      series.forEach((p, i) => {
+        const px = xAt(p.at);
+        const py = yAt(p.temp_c);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.strokeStyle = "#d7eef4";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.lineWidth = 1;
+
+      series.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(xAt(p.at), yAt(p.temp_c), 3.2, 0, Math.PI * 2);
+        if (!p.settled) ctx.fillStyle = "#6c757d";
+        else if (p.in_band) ctx.fillStyle = "#52b788";
+        else ctx.fillStyle = "#e76f51";
+        ctx.fill();
+      });
+    }
+
+    boot();
+  </script>
+</body>
+</html>

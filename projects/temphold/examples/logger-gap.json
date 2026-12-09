@@ -1,0 +1,23 @@
+{
+  "desk": {
+    "id": "COLD-1",
+    "preset": "frozen_dc",
+    "as_of": "2026-12-09"
+  },
+  "lots": [
+    {
+      "lot_id": "LOT-3308",
+      "sku": "SPIN-IQF",
+      "band": "frozen",
+      "logger": "L-3308",
+      "trailer": "REEF-18",
+      "pulp_c": -17.9,
+      "dwell_minutes": 5
+    }
+  ],
+  "samples": [
+    {"lot_id": "LOT-3308", "at": "06:00", "temp_c": -18.0, "probe": "product"},
+    {"lot_id": "LOT-3308", "at": "06:15", "temp_c": -17.8, "probe": "product"},
+    {"lot_id": "LOT-3308", "at": "08:00", "temp_c": -18.1, "probe": "product"}
+  ]
+}
