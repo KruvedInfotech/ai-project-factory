@@ -1,0 +1,27 @@
+{
+  "desk": {
+    "id": "COLD-2",
+    "preset": "chilled_dc",
+    "as_of": "2026-12-09"
+  },
+  "lots": [
+    {
+      "lot_id": "LOT-2201",
+      "sku": "YOG-500",
+      "band": "chilled",
+      "logger": "L-2201",
+      "trailer": "REEF-04",
+      "dwell_minutes": 12
+    }
+  ],
+  "samples": [
+    {"lot_id": "LOT-2201", "at": "07:50", "temp_c": 2.4, "probe": "product"},
+    {"lot_id": "LOT-2201", "at": "07:55", "temp_c": 2.6, "probe": "product"},
+    {"lot_id": "LOT-2201", "at": "08:00", "temp_c": 2.8, "probe": "product"},
+    {"lot_id": "LOT-2201", "at": "08:05", "temp_c": 2.7, "probe": "product"},
+    {"lot_id": "LOT-2201", "at": "08:10", "temp_c": 9.1, "probe": "product"},
+    {"lot_id": "LOT-2201", "at": "08:15", "temp_c": 3.0, "probe": "product"},
+    {"lot_id": "LOT-2201", "at": "08:20", "temp_c": 2.7, "probe": "product"},
+    {"lot_id": "LOT-2201", "at": "08:25", "temp_c": 2.5, "probe": "product"}
+  ]
+}

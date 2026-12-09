@@ -56,3 +56,25 @@ PYTHONPATH=src python3 -m loadfit serve --host 127.0.0.1 --port 8765
 ```
 
 Open `http://127.0.0.1:8765`, then **Pack load**. Full detail is in the [LoadFit README](projects/loadfit/README.md).
+
+### TempHold — cold-chain excursion desk
+
+| | |
+| --- | --- |
+| **Date** | 2026-12-09 |
+| **Intended repo** | `https://github.com/KruvedInfotech/temphold` (create this repo, then publish from the staged folder) |
+| **Staged source** | [`projects/temphold`](projects/temphold/) |
+| **What it is** | Inbound logger review. Product bands, door-open spikes vs sustained excursions, USP MKT, pulp and dock dwell. |
+
+**How it works (short):** skip the settle window, then score product-probe samples against the SKU band. A recovered spike shorter than grace holds; a consecutive run at reject minutes rejects. Cumulative minutes and pharma MKT can still reject after short spikes. Frozen desks need pulp; produce below 0 °C is freeze; logger gaps hold.
+
+**How to run (from the staged folder):**
+
+```bash
+cd projects/temphold
+PYTHONPATH=src python3 -m temphold presets
+PYTHONPATH=src python3 -m temphold check examples/frozen-ok.json
+PYTHONPATH=src python3 -m temphold serve --host 127.0.0.1 --port 8804
+```
+
+Open `http://127.0.0.1:8804`, then **Check loggers**. Full detail is in the [TempHold README](projects/temphold/README.md).
