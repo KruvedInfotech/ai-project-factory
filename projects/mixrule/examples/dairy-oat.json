@@ -1,0 +1,32 @@
+{
+  "desk": {
+    "id": "FILL-2",
+    "preset": "dairy_fill",
+    "as_of": "2026-12-11",
+    "last_sku": "SKIM-MILK"
+  },
+  "skus": [
+    {
+      "sku": "SKIM-MILK",
+      "name": "Skim milk",
+      "contains": ["milk"],
+      "claims": [],
+      "form": "wet"
+    },
+    {
+      "sku": "OAT-BEV",
+      "name": "Oat beverage",
+      "contains": [],
+      "claims": ["vegan", "allergen_free"],
+      "form": "wet"
+    }
+  ],
+  "jobs": [
+    {
+      "job_id": "J-401",
+      "sku": "OAT-BEV",
+      "cases": 120,
+      "due": "11:00"
+    }
+  ]
+}

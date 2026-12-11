@@ -1,0 +1,38 @@
+{
+  "desk": {
+    "id": "LINE-B3",
+    "preset": "bakery_shared",
+    "as_of": "2026-12-11",
+    "last_sku": "PLAIN-BUN"
+  },
+  "skus": [
+    {
+      "sku": "PLAIN-BUN",
+      "name": "Allergen-free bun",
+      "contains": [],
+      "claims": ["allergen_free"],
+      "form": "wet"
+    },
+    {
+      "sku": "SESAME-BUN",
+      "name": "Sesame bun",
+      "contains": ["wheat", "sesame"],
+      "claims": [],
+      "form": "wet"
+    }
+  ],
+  "jobs": [
+    {
+      "job_id": "J-101",
+      "sku": "PLAIN-BUN",
+      "cases": 40,
+      "due": "09:00"
+    },
+    {
+      "job_id": "J-102",
+      "sku": "SESAME-BUN",
+      "cases": 80,
+      "due": "14:00"
+    }
+  ]
+}
