@@ -1,0 +1,58 @@
+{
+  "desk": {
+    "id": "LINE-B3",
+    "preset": "bakery_shared",
+    "as_of": "2026-12-11",
+    "last_sku": "GF-ROLL"
+  },
+  "skus": [
+    {
+      "sku": "GF-ROLL",
+      "name": "Gluten-free roll",
+      "contains": [],
+      "claims": ["allergen_free", "gluten_free"],
+      "form": "wet"
+    },
+    {
+      "sku": "WHITE-LOAF",
+      "name": "White loaf",
+      "contains": ["wheat"],
+      "claims": [],
+      "form": "wet"
+    },
+    {
+      "sku": "CHEESE-TWIST",
+      "name": "Cheese twist",
+      "contains": ["wheat", "milk"],
+      "claims": [],
+      "form": "wet"
+    },
+    {
+      "sku": "PEANUT-COOKIE",
+      "name": "Peanut cookie",
+      "contains": ["wheat", "peanut", "egg"],
+      "claims": [],
+      "form": "wet"
+    }
+  ],
+  "jobs": [
+    {
+      "job_id": "J-310",
+      "sku": "PEANUT-COOKIE",
+      "cases": 50,
+      "due": "16:00"
+    },
+    {
+      "job_id": "J-311",
+      "sku": "WHITE-LOAF",
+      "cases": 70,
+      "due": "16:00"
+    },
+    {
+      "job_id": "J-312",
+      "sku": "CHEESE-TWIST",
+      "cases": 40,
+      "due": "16:00"
+    }
+  ]
+}

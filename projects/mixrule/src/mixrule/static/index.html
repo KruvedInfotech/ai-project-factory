@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MixRule — allergen changeover desk</title>
+  <style>
+    :root {
+      --ink: #1c2418;
+      --paper: #e4ead4;
+      --board: #c9d3b0;
+      --tape: #c9a227;
+      --alarm: #b42318;
+      --ok: #2c6e49;
+      --hold: #b42318;
+      --clean: #c45c12;
+      --line: rgba(28, 36, 24, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(201, 162, 39, 0.22), transparent 160px),
+        repeating-linear-gradient(90deg, transparent 0 47px, rgba(28,36,24,0.04) 47px 48px),
+        var(--paper);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      padding: 28px 32px 18px;
+      border-bottom: 3px solid var(--ink);
+    }
+    header h1 {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 28px;
+      margin: 0;
+    }
+    header p { margin: 6px 0 0; max-width: 64ch; }
+    .stamp {
+      border: 2px solid var(--alarm);
+      color: var(--alarm);
+      padding: 8px 12px;
+      font-family: ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 12px;
+      transform: rotate(-2deg);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+      gap: 24px;
+      padding: 24px 32px 48px;
+    }
+    section {
+      background: rgba(255, 252, 245, 0.78);
+      border: 1px solid var(--line);
+      padding: 16px;
+      min-width: 0;
+    }
+    h2 {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0 0 12px;
+    }
+    label { display: block; font-size: 13px; margin: 10px 0 4px; }
+    select, input, button { font: inherit; color: inherit; }
+    select, input[type="text"], input[type="number"], input[type="date"], input[type="time"] {
+      width: 100%;
+      border: 1px solid var(--ink);
+      background: #f7f8ef;
+      padding: 8px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .table-wrap { overflow-x: auto; max-width: 100%; }
+    table { width: 100%; min-width: 480px; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 5px 3px; text-align: left; }
+    td input, td select { width: 100%; padding: 4px; min-width: 48px; }
+    td input[type="checkbox"] { width: auto; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button {
+      border: 2px solid var(--ink);
+      background: var(--tape);
+      color: #1c2418;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.ghost { background: transparent; color: var(--ink); }
+    button:hover { filter: brightness(1.05); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      padding: 10px;
+      background: #f7f8ef;
+    }
+    .stat b { display: block; font-size: 22px; font-family: ui-monospace, monospace; }
+    .stat.bad b { color: var(--alarm); }
+    .stat.warn b { color: var(--clean); }
+    .stat.good b { color: var(--ok); }
+    .gantt-wrap { overflow-x: auto; max-width: 100%; }
+    canvas {
+      display: block;
+      width: max(100%, 720px);
+      height: auto;
+      aspect-ratio: 1100 / 520;
+      border: 1px solid var(--ink);
+      background: #1c2418;
+    }
+    .log { margin-top: 12px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .log .ok { color: var(--ok); }
+    .log .clean { color: var(--clean); }
+    .log .hold { color: var(--alarm); }
+    .error { color: var(--alarm); min-height: 1.2em; margin: 8px 0 0; }
+    @media (max-width: 960px) {
+      main { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+      header { padding: 20px 16px; flex-direction: column; align-items: start; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .row { grid-template-columns: 1fr; }
+      table { min-width: 560px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>MixRule</h1>
+      <p>Plan allergen changeovers. Carryover of peanut or sesame takes a validated CIP and swab. Plain SKUs first cuts the wash.</p>
+    </div>
+    <div class="stamp">HACCP desk · not a WMS</div>
+  </header>
+  <main>
+    <section>
+      <h2>Desk</h2>
+      <label for="preset">Preset</label>
+      <select id="preset"></select>
+      <div class="row">
+        <div>
+          <label for="deskId">Desk id</label>
+          <input id="deskId" type="text" value="LINE-B3" />
+        </div>
+        <div>
+          <label for="example">Load example</label>
+          <select id="example">
+            <option value="">Choose…</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="asOf">As-of date</label>
+          <input id="asOf" type="date" value="2026-12-11" />
+        </div>
+        <div>
+          <label for="shiftStart">Shift start</label>
+          <input id="shiftStart" type="time" value="06:00" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="lastSku">Last SKU on the line</label>
+          <input id="lastSku" type="text" value="PLAIN-BUN" />
+        </div>
+        <div>
+          <p id="policy" style="font-size:12px; opacity:0.8; margin: 28px 0 0"></p>
+        </div>
+      </div>
+      <p id="rule" style="font-size:12px; opacity:0.8"></p>
+
+      <h2>SKUs</h2>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>SKU</th><th>Name</th><th>Contains</th><th>Claims</th><th>Form</th>
+          </tr>
+        </thead>
+        <tbody id="skus"></tbody>
+      </table>
+      </div>
+      <div class="actions">
+        <button type="button" class="ghost" id="addSku">Add SKU</button>
+      </div>
+
+      <h2 style="margin-top:18px">Jobs</h2>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Job</th><th>SKU</th><th>Cases</th><th>Due</th><th>Pin</th>
+          </tr>
+        </thead>
+        <tbody id="jobs"></tbody>
+      </table>
+      </div>
+      <p class="error" id="error"></p>
+      <div class="actions">
+        <button type="button" class="ghost" id="addJob">Add job</button>
+        <button type="button" id="run">Plan changeovers</button>
+      </div>
+    </section>
+    <section>
+      <h2>Line Gantt</h2>
+      <div class="stats">
+        <div class="stat" id="statCip"><span>CIP min</span><b>—</b></div>
+        <div class="stat" id="statCleans"><span>Allergen cleans</span><b>—</b></div>
+        <div class="stat" id="statSwab"><span>Swab holds</span><b>—</b></div>
+        <div class="stat" id="statStamp"><span>Ticket</span><b>—</b></div>
+      </div>
+      <div class="gantt-wrap">
+        <canvas id="view" width="1100" height="520" aria-label="Allergen changeover Gantt"></canvas>
+      </div>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+  <script>
+    const preset = document.getElementById("preset");
+    const example = document.getElementById("example");
+    const error = document.getElementById("error");
+    const skus = document.getElementById("skus");
+    const jobs = document.getElementById("jobs");
+    let presets = [];
+    let forms = ["wet", "dry", "packed"];
+    let rule = "";
+
+    function options(list, value) {
+      return list.map(item =>
+        `<option${item === value ? " selected" : ""}>${item}</option>`
+      ).join("");
+    }
+
+    function addSku(row = {}) {
+      const tr = document.createElement("tr");
+      const contains = Array.isArray(row.contains) ? row.contains.join(", ") : (row.contains || "");
+      const claims = Array.isArray(row.claims) ? row.claims.join(", ") : (row.claims || "");
+      tr.innerHTML = `
+        <td><input data-k="sku" value="${row.sku || ""}" /></td>
+        <td><input data-k="name" value="${row.name || ""}" /></td>
+        <td><input data-k="contains" value="${contains}" placeholder="wheat, milk" /></td>
+        <td><input data-k="claims" value="${claims}" placeholder="allergen_free" /></td>
+        <td><select data-k="form">${options(forms, row.form || "wet")}</select></td>
+      `;
+      skus.appendChild(tr);
+    }
+
+    function addJob(row = {}) {
+      const tr = document.createElement("tr");
+      const pin = row.pin ? " checked" : "";
+      tr.innerHTML = `
+        <td><input data-k="job_id" value="${row.job_id || ""}" /></td>
+        <td><input data-k="sku" value="${row.sku || ""}" /></td>
+        <td><input data-k="cases" type="number" min="1" value="${row.cases ?? ""}" /></td>
+        <td><input data-k="due" type="time" value="${row.due || "16:00"}" /></td>
+        <td><input data-k="pin" type="checkbox"${pin} /></td>
+      `;
+      jobs.appendChild(tr);
+    }
+
+    function splitTags(value) {
+      return (value || "").split(",").map(part => part.trim()).filter(Boolean);
+    }
+
+    function readTable(tbody) {
+      return [...tbody.querySelectorAll("tr")].map(tr => {
+        const row = {};
+        tr.querySelectorAll("[data-k]").forEach(el => {
+          const key = el.getAttribute("data-k");
+          if (el.type === "checkbox") row[key] = el.checked;
+          else row[key] = el.value.trim();
+        });
+        return row;
+      });
+    }
+
+    function applyPreset(p) {
+      document.getElementById("policy").textContent =
+        `${p.name} · like ${p.like_grade} ${p.minutes.like_to_like} · default ${p.default_clean} ${p.minutes[p.default_clean]} · validated ${p.minutes.validated_cip}`;
+      if (p.shift_start) document.getElementById("shiftStart").value = p.shift_start;
+    }
+
+    function payload() {
+      return {
+        desk: {
+          id: document.getElementById("deskId").value.trim() || "LINE-B3",
+          preset: preset.value,
+          as_of: document.getElementById("asOf").value || null,
+          last_sku: document.getElementById("lastSku").value.trim() || null,
+          shift_start: document.getElementById("shiftStart").value || null,
+        },
+        skus: readTable(skus).filter(r => r.sku).map(r => ({
+          sku: r.sku,
+          name: r.name,
+          contains: splitTags(r.contains),
+          claims: splitTags(r.claims),
+          form: r.form,
+        })),
+        jobs: readTable(jobs).filter(r => r.job_id && r.sku && r.cases !== "").map(r => ({
+          job_id: r.job_id,
+          sku: r.sku,
+          cases: Number(r.cases),
+          due: r.due || null,
+          pin: !!r.pin,
+        })),
+      };
+    }
+
+    function fillTicket(data) {
+      if (data.desk?.preset) preset.value = data.desk.preset;
+      const chosen = presets.find(p => p.id === preset.value);
+      if (chosen) applyPreset(chosen);
+      if (data.desk?.id) document.getElementById("deskId").value = data.desk.id;
+      if (data.desk?.as_of) document.getElementById("asOf").value = data.desk.as_of;
+      if (data.desk?.last_sku != null) document.getElementById("lastSku").value = data.desk.last_sku || "";
+      if (data.desk?.shift_start) document.getElementById("shiftStart").value = data.desk.shift_start;
+      skus.innerHTML = "";
+      (data.skus || []).forEach(addSku);
+      jobs.innerHTML = "";
+      (data.jobs || []).forEach(addJob);
+    }
+
+    async function boot() {
+      const body = await (await fetch("/api/presets")).json();
+      presets = body.policies;
+      forms = body.forms || forms;
+      rule = body.rule || "";
+      document.getElementById("rule").textContent = rule;
+      presets.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.name} · ${p.default_clean}`;
+        preset.appendChild(opt);
+      });
+      preset.value = "bakery_shared";
+      applyPreset(presets.find(p => p.id === "bakery_shared"));
+      const examples = await (await fetch("/api/examples")).json();
+      examples.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name.replace(".json", "").replaceAll("-", " ");
+        example.appendChild(opt);
+      });
+      addSku({ sku: "PLAIN-BUN", name: "Allergen-free bun", contains: [], claims: ["allergen_free"], form: "wet" });
+      addSku({ sku: "SESAME-BUN", name: "Sesame bun", contains: ["wheat", "sesame"], claims: [], form: "wet" });
+      addJob({ job_id: "J-101", sku: "PLAIN-BUN", cases: 40, due: "09:00" });
+      addJob({ job_id: "J-102", sku: "SESAME-BUN", cases: 80, due: "14:00" });
+    }
+
+    preset.addEventListener("change", () => {
+      const p = presets.find(item => item.id === preset.value);
+      if (p) applyPreset(p);
+    });
+    document.getElementById("addSku").onclick = () => addSku();
+    document.getElementById("addJob").onclick = () => addJob();
+    example.addEventListener("change", async () => {
+      if (!example.value) return;
+      const data = await (await fetch("/api/examples/" + example.value)).json();
+      fillTicket(data);
+    });
+
+    document.getElementById("run").onclick = async () => {
+      error.textContent = "";
+      const res = await fetch("/api/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload()),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        error.textContent = data.error || "Plan failed";
+        document.getElementById("log").textContent = "";
+        ["statCip","statCleans","statSwab","statStamp"].forEach(id => {
+          const el = document.getElementById(id);
+          el.className = "stat";
+          el.querySelector("b").textContent = "—";
+        });
+        const canvas = document.getElementById("view");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+      renderStats(data);
+      draw(data);
+      renderLog(data);
+    };
+
+    function renderStats(data) {
+      const set = (id, value, cls) => {
+        const el = document.getElementById(id);
+        el.className = "stat " + (cls || "");
+        el.querySelector("b").textContent = value;
+      };
+      set("statCip", String(data.cip_minutes), data.allergen_cleans ? "warn" : "good");
+      set("statCleans", String(data.allergen_cleans), data.allergen_cleans ? "warn" : "good");
+      set("statSwab", String(data.swab_holds), data.swab_holds ? "bad" : "good");
+      const stamp = data.status === "ok" ? "OK" : data.status.toUpperCase();
+      set("statStamp", stamp, data.status === "ok" ? "good" : data.status === "clean" ? "warn" : "bad");
+    }
+
+    function renderLog(data) {
+      const log = document.getElementById("log");
+      const hops = (data.original && data.original.slots || []).map(slot => {
+        const change = slot.changeover;
+        const carry = (change.carryover || []).join(",") || "—";
+        const cls = slot.late || change.swab ? "hold" : (change.grade === "dry_clean" || change.grade === "wet_cip" || change.grade === "validated_cip") ? "clean" : "ok";
+        return `<div class="${cls}">${slot.job_id}  ${change.from_sku || "—"} → ${slot.sku}  ${change.grade}  ${change.minutes} min  carry ${carry}${change.swab ? "  SWAB" : ""}${slot.late ? "  LATE" : ""}</div>`;
+      }).join("");
+      const saved = data.resequence
+        ? `<div class="ok">Propose ${(data.proposed.order || []).join(" → ")}  saves ${data.saved_minutes} min</div>`
+        : `<div class="ok">Booked order is already the cheapest CIP sequence</div>`;
+      log.innerHTML = hops + saved;
+    }
+
+    function minutes(stamp) {
+      const text = String(stamp || "00:00");
+      const plus = text.split("+");
+      const parts = plus[0].split(":");
+      const extra = Number(plus[1] || 0) * 24 * 60;
+      return Number(parts[0]) * 60 + Number(parts[1] || 0) + extra;
+    }
+
+    function colorFor(grade) {
+      if (grade === "continue" || grade === "like_to_like") return "#52b788";
+      if (grade === "flush") return "#74c69d";
+      if (grade === "dry_clean") return "#e9c46a";
+      if (grade === "wet_cip") return "#f4a261";
+      if (grade === "validated_cip") return "#e76f51";
+      return "#6c757d";
+    }
+
+    function draw(data) {
+      const canvas = document.getElementById("view");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const original = data.original && data.original.slots ? data.original.slots : [];
+      const proposed = data.resequence && data.proposed ? data.proposed.slots : [];
+      const rows = proposed.length ? [original, proposed] : [original];
+      if (!original.length) {
+        ctx.fillStyle = "#9aa88a";
+        ctx.font = "12px ui-monospace, monospace";
+        ctx.fillText("No jobs to plot.", 32, 48);
+        return;
+      }
+      const times = [];
+      rows.forEach(row => row.forEach(slot => {
+        times.push(minutes(slot.changeover.start), minutes(slot.end));
+      }));
+      const x0 = Math.min(...times);
+      const x1 = Math.max(...times, x0 + 60);
+      const pad = 18;
+      const plotX = 88;
+      const plotW = canvas.width - plotX - pad;
+      const rowH = (canvas.height - 56) / rows.length;
+      rows.forEach((row, i) => {
+        const label = i === 0 ? "booked" : "propose";
+        drawRow(ctx, plotX, pad + i * rowH, plotW, rowH - 12, row, x0, x1, label);
+      });
+      ctx.fillStyle = "#9aa88a";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillText(data.desk && data.desk.as_of ? `as-of ${data.desk.as_of}` : "as-of not set", 12, canvas.height - 12);
+      ctx.fillText(data.desk && data.desk.preset || "", 220, canvas.height - 12);
+      if (data.saved_minutes) ctx.fillText(`saves ${data.saved_minutes} min`, 420, canvas.height - 12);
+    }
+
+    function drawRow(ctx, x, y, w, h, slots, x0, x1, label) {
+      ctx.fillStyle = "#d8e2c4";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillText(label, 12, y + 14);
+      const plotY = y + 8;
+      const plotH = h - 16;
+      ctx.fillStyle = "#24301f";
+      ctx.fillRect(x, plotY, w, plotH);
+      ctx.strokeStyle = "#c9a227";
+      ctx.strokeRect(x, plotY, w, plotH);
+      const span = Math.max(1, x1 - x0);
+      const xAt = (stamp) => x + ((minutes(stamp) - x0) / span) * w;
+      slots.forEach(slot => {
+        const change = slot.changeover;
+        const cx = xAt(change.start);
+        const cw = Math.max(2, xAt(change.end) - cx);
+        ctx.fillStyle = colorFor(change.grade);
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(cx, plotY + 6, cw, plotH - 28);
+        const jx = xAt(slot.start);
+        const jw = Math.max(4, xAt(slot.end) - jx);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = slot.late ? "#e76f51" : "#d8e2c4";
+        ctx.fillRect(jx, plotY + 18, jw, plotH - 40);
+        ctx.fillStyle = "#1c2418";
+        ctx.font = "10px ui-monospace, monospace";
+        const tag = `${slot.sku}`;
+        if (jw > 40) ctx.fillText(tag, jx + 4, plotY + 32);
+        ctx.fillStyle = colorFor(change.grade);
+        if (cw > 28) ctx.fillText(change.grade.replaceAll("_", " "), cx + 2, plotY + plotH - 8);
+      });
+    }
+
+    boot();
+  </script>
+</body>
+</html>

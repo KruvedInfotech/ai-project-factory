@@ -56,3 +56,25 @@ PYTHONPATH=src python3 -m loadfit serve --host 127.0.0.1 --port 8765
 ```
 
 Open `http://127.0.0.1:8765`, then **Pack load**. Full detail is in the [LoadFit README](projects/loadfit/README.md).
+
+### MixRule — allergen changeover desk
+
+| | |
+| --- | --- |
+| **Date** | 2026-12-11 |
+| **Intended repo** | `https://github.com/KruvedInfotech/mixrule` (create this repo, then publish from the staged folder) |
+| **Staged source** | [`projects/mixrule`](projects/mixrule/) |
+| **What it is** | Packing-line CIP planner. Allergen carryover, claim upgrades, swab holds, and a resequence that runs plain SKUs first. |
+
+**How it works (short):** carryover is outgoing allergens the next SKU does not contain. Adding allergens needs no wash; peanut/sesame carryover or an allergen-free claim takes a validated CIP plus swab. MixRule can reorder unpinned jobs if that cuts CIP minutes without adding late work — peanut last, even when milk still needs a wet CIP.
+
+**How to run (from the staged folder):**
+
+```bash
+cd projects/mixrule
+PYTHONPATH=src python3 -m mixrule presets
+PYTHONPATH=src python3 -m mixrule plan examples/plain-to-sesame.json
+PYTHONPATH=src python3 -m mixrule serve --host 127.0.0.1 --port 8805
+```
+
+Open `http://127.0.0.1:8805`, then **Plan changeovers**. Full detail is in the [MixRule README](projects/mixrule/README.md).
