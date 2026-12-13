@@ -1,0 +1,21 @@
+{
+  "desk": {
+    "id": "CBW-A",
+    "preset": "cbw_5y",
+    "as_of": "2026-12-13"
+  },
+  "lots": [
+    {
+      "lot_id": "L-2044",
+      "entry_no": "21-2022-2044120",
+      "sku": "TEA-BLACK",
+      "origin": "IN",
+      "admitted_on": "2022-01-27",
+      "pallets": 8,
+      "pieces": 320,
+      "value_usd": 36000,
+      "duty_rate": 0.06,
+      "status": "in_bond"
+    }
+  ]
+}

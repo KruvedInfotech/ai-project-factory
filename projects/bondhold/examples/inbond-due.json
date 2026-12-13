@@ -1,0 +1,21 @@
+{
+  "desk": {
+    "id": "IT-GATE",
+    "preset": "inbond_it",
+    "as_of": "2026-12-13"
+  },
+  "lots": [
+    {
+      "lot_id": "L-IT16",
+      "entry_no": "61-2026-1600345",
+      "sku": "AUTO-PARTS",
+      "origin": "MX",
+      "admitted_on": "2026-11-16",
+      "pallets": 6,
+      "pieces": 240,
+      "value_usd": 42000,
+      "duty_rate": 0.025,
+      "status": "in_bond"
+    }
+  ]
+}
