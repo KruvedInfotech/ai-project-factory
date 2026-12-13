@@ -1,0 +1,21 @@
+{
+  "desk": {
+    "id": "CBW-A",
+    "preset": "cbw_5y",
+    "as_of": "2026-12-13"
+  },
+  "lots": [
+    {
+      "lot_id": "L-1001",
+      "entry_no": "21-2024-1001456",
+      "sku": "COFFEE-GREEN",
+      "origin": "BR",
+      "admitted_on": "2024-01-15",
+      "pallets": 12,
+      "pieces": 480,
+      "value_usd": 84000,
+      "duty_rate": 0.10,
+      "status": "in_bond"
+    }
+  ]
+}

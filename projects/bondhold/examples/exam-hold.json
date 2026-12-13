@@ -1,0 +1,22 @@
+{
+  "desk": {
+    "id": "CBW-A",
+    "preset": "cbw_5y",
+    "as_of": "2026-12-13"
+  },
+  "lots": [
+    {
+      "lot_id": "L-3310",
+      "entry_no": "21-2025-3310881",
+      "sku": "SPICE-CHILI",
+      "origin": "IN",
+      "admitted_on": "2025-04-02",
+      "pallets": 4,
+      "pieces": 160,
+      "value_usd": 18500,
+      "duty_rate": 0.05,
+      "status": "in_bond",
+      "holds": ["customs_exam"]
+    }
+  ]
+}

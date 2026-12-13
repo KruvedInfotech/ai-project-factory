@@ -56,3 +56,26 @@ PYTHONPATH=src python3 -m loadfit serve --host 127.0.0.1 --port 8765
 ```
 
 Open `http://127.0.0.1:8765`, then **Pack load**. Full detail is in the [LoadFit README](projects/loadfit/README.md).
+
+### BondHold — bonded-warehouse dwell clock
+
+| | |
+| --- | --- |
+| **Date** | 2026-12-13 |
+| **Intended repo** | `https://github.com/KruvedInfotech/bondhold` (create this repo, then publish from the staged folder) |
+| **Staged source** | [`projects/bondhold`](projects/bondhold/) |
+| **What it is** | Cage-side last-free-day clock. 5-year CBW, FTZ policy year, TIB, in-bond; duty at risk and a pull-first board. |
+
+**How it works (short):** last free day is the admission date plus the dwell window (5-year anniversary on a class 2/3 warehouse, 30 calendar days on in-bond). Withdrawal on LFD is still on time. Watch, customs/PGA hold, and expired lots stamp the board. Holds drop off the pull list; remaining lots sort soonest LFD first, then highest duty at risk.
+
+**How to run (from the staged folder):**
+
+```bash
+cd projects/bondhold
+PYTHONPATH=src python3 -m bondhold presets
+PYTHONPATH=src python3 -m bondhold clock examples/still-inside.json
+PYTHONPATH=src python3 -m bondhold serve --host 127.0.0.1 --port 8806
+```
+
+Open `http://127.0.0.1:8806`, then **Run clock**. Full detail is in the [BondHold README](projects/bondhold/README.md).
+

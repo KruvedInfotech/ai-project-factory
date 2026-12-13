@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bondhold"
+version = "0.1.0"
+description = "Bonded-warehouse dwell clock: last-free day, duty at risk, storage fees, and a pull-first board."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Kruved Infotech" }]
+keywords = ["logistics", "warehouse", "customs", "bonded", "ftz"]
+dependencies = []
+
+[project.scripts]
+bondhold = "bondhold.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+bondhold = ["static/*"]

@@ -1,0 +1,71 @@
+{
+  "desk": {
+    "id": "CBW-A",
+    "preset": "cbw_5y",
+    "as_of": "2026-12-13"
+  },
+  "lots": [
+    {
+      "lot_id": "L-OK",
+      "entry_no": "21-2024-1001456",
+      "sku": "COFFEE-GREEN",
+      "origin": "BR",
+      "admitted_on": "2024-01-15",
+      "pallets": 12,
+      "pieces": 480,
+      "value_usd": 84000,
+      "duty_rate": 0.10,
+      "status": "in_bond"
+    },
+    {
+      "lot_id": "L-WATCH",
+      "entry_no": "21-2022-2044120",
+      "sku": "TEA-BLACK",
+      "origin": "IN",
+      "admitted_on": "2022-01-27",
+      "pallets": 8,
+      "pieces": 320,
+      "value_usd": 36000,
+      "duty_rate": 0.06,
+      "status": "in_bond"
+    },
+    {
+      "lot_id": "L-EXP",
+      "entry_no": "21-2021-5110090",
+      "sku": "RUBBER-BALE",
+      "origin": "TH",
+      "admitted_on": "2021-11-01",
+      "pallets": 10,
+      "pieces": 200,
+      "value_usd": 15000,
+      "duty_rate": 0.03,
+      "status": "in_bond"
+    },
+    {
+      "lot_id": "L-HOLD",
+      "entry_no": "21-2025-3310881",
+      "sku": "SPICE-CHILI",
+      "origin": "IN",
+      "admitted_on": "2025-04-02",
+      "pallets": 4,
+      "pieces": 160,
+      "value_usd": 18500,
+      "duty_rate": 0.05,
+      "status": "in_bond",
+      "holds": ["pga_fda"]
+    },
+    {
+      "lot_id": "L-OUT",
+      "entry_no": "21-2023-0888122",
+      "sku": "COCOA-NIBS",
+      "origin": "GH",
+      "admitted_on": "2023-06-01",
+      "pallets": 5,
+      "pieces": 200,
+      "value_usd": 22000,
+      "duty_rate": 0.04,
+      "status": "export",
+      "closed_on": "2026-09-30"
+    }
+  ]
+}

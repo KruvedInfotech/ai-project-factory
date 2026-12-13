@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BondHold — bonded warehouse desk</title>
+  <style>
+    :root {
+      --ink: #1b2433;
+      --paper: #e8e0d0;
+      --board: #d4c7ae;
+      --tape: #c9a227;
+      --alarm: #9b1d20;
+      --ok: #1f6f5b;
+      --watch: #c45c12;
+      --line: rgba(27, 36, 51, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(155, 29, 32, 0.14), transparent 160px),
+        repeating-linear-gradient(90deg, transparent 0 47px, rgba(27,36,51,0.04) 47px 48px),
+        var(--paper);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      padding: 28px 32px 18px;
+      border-bottom: 3px solid var(--ink);
+    }
+    header h1 {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 28px;
+      margin: 0;
+    }
+    header p { margin: 6px 0 0; max-width: 64ch; }
+    .stamp {
+      border: 2px solid var(--alarm);
+      color: var(--alarm);
+      padding: 8px 12px;
+      font-family: ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 12px;
+      transform: rotate(-2deg);
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+      gap: 24px;
+      padding: 24px 32px 48px;
+    }
+    section {
+      background: rgba(255, 252, 245, 0.78);
+      border: 1px solid var(--line);
+      padding: 16px;
+      min-width: 0;
+    }
+    h2 {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0 0 12px;
+    }
+    label { display: block; font-size: 13px; margin: 10px 0 4px; }
+    select, input, button { font: inherit; color: inherit; }
+    select, input[type="text"], input[type="number"], input[type="date"] {
+      width: 100%;
+      border: 1px solid var(--ink);
+      background: #f7f4ea;
+      padding: 8px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .table-wrap { overflow-x: auto; max-width: 100%; }
+    table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 5px 3px; text-align: left; }
+    td input, td select { width: 100%; padding: 4px; min-width: 48px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button {
+      border: 2px solid var(--ink);
+      background: var(--tape);
+      color: var(--ink);
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.ghost { background: transparent; color: var(--ink); }
+    button:hover { filter: brightness(1.05); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      padding: 10px;
+      background: #f7f4ea;
+    }
+    .stat b { display: block; font-size: 22px; font-family: ui-monospace, monospace; }
+    .stat.bad b { color: var(--alarm); }
+    .stat.warn b { color: var(--watch); }
+    .stat.good b { color: var(--ok); }
+    .gantt-wrap { overflow-x: auto; max-width: 100%; }
+    canvas {
+      display: block;
+      width: max(100%, 720px);
+      height: auto;
+      aspect-ratio: 1100 / 520;
+      border: 1px solid var(--ink);
+      background: #1b2433;
+    }
+    .log { margin-top: 12px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .log .ok { color: var(--ok); }
+    .log .watch { color: var(--watch); }
+    .log .hold, .log .expired { color: var(--alarm); }
+    .error { color: var(--alarm); min-height: 1.2em; margin: 8px 0 0; }
+    @media (max-width: 960px) {
+      main { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+      header { padding: 20px 16px; flex-direction: column; align-items: start; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .row { grid-template-columns: 1fr; }
+      table { min-width: 640px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>BondHold</h1>
+      <p>Clock bonded dwell. Last free day is the anniversary or the in-bond window. Holds block the pull; duty at risk is still on the lot.</p>
+    </div>
+    <div class="stamp">Customs desk · not ACE</div>
+  </header>
+  <main>
+    <section>
+      <h2>Desk</h2>
+      <label for="preset">Preset</label>
+      <select id="preset"></select>
+      <div class="row">
+        <div>
+          <label for="deskId">Desk id</label>
+          <input id="deskId" type="text" value="CBW-A" />
+        </div>
+        <div>
+          <label for="example">Load example</label>
+          <select id="example">
+            <option value="">Choose…</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="asOf">As-of date</label>
+          <input id="asOf" type="date" value="2026-12-13" />
+        </div>
+        <div>
+          <p id="policy" style="font-size:12px; opacity:0.8; margin: 28px 0 0"></p>
+        </div>
+      </div>
+      <p id="rule" style="font-size:12px; opacity:0.8"></p>
+
+      <h2>Lots</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Lot</th>
+              <th>Entry</th>
+              <th>SKU</th>
+              <th>Admitted</th>
+              <th>Pallets</th>
+              <th>Value</th>
+              <th>Duty</th>
+              <th>Status</th>
+              <th>Holds</th>
+              <th>Closed</th>
+              <th>Ext</th>
+            </tr>
+          </thead>
+          <tbody id="lots"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button type="button" id="addLot" class="ghost">Add lot</button>
+        <button type="button" id="run">Run clock</button>
+      </div>
+      <p class="error" id="error"></p>
+    </section>
+    <section>
+      <h2>Board</h2>
+      <div class="stats">
+        <div class="stat" id="statDuty"><span>Duty at risk</span><b>—</b></div>
+        <div class="stat" id="statStorage"><span>Storage</span><b>—</b></div>
+        <div class="stat" id="statExpired"><span>Expired / hold</span><b>—</b></div>
+        <div class="stat" id="statStamp"><span>Stamp</span><b>—</b></div>
+      </div>
+      <div class="gantt-wrap">
+        <canvas id="view" width="1100" height="520"></canvas>
+      </div>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+  <script>
+    const lots = document.getElementById("lots");
+    const preset = document.getElementById("preset");
+    const example = document.getElementById("example");
+    const error = document.getElementById("error");
+    let presets = [];
+    let holds = ["customs_exam", "pga_fda", "pga_usda", "cbp_trace"];
+    let dispositions = ["in_bond", "consumption", "export", "destroy", "transfer"];
+    let rule = "";
+
+    function money(value) {
+      return "$" + Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    }
+
+    function addLot(row = {}) {
+      const tr = document.createElement("tr");
+      const holdVal = Array.isArray(row.holds) ? row.holds.join(",") : (row.holds || "");
+      tr.innerHTML = `
+        <td><input data-k="lot_id" value="${row.lot_id || ""}" /></td>
+        <td><input data-k="entry_no" value="${row.entry_no || ""}" /></td>
+        <td><input data-k="sku" value="${row.sku || ""}" /></td>
+        <td><input data-k="admitted_on" type="date" value="${row.admitted_on || ""}" /></td>
+        <td><input data-k="pallets" type="number" min="1" value="${row.pallets ?? ""}" /></td>
+        <td><input data-k="value_usd" type="number" min="0" step="0.01" value="${row.value_usd ?? ""}" /></td>
+        <td><input data-k="duty_rate" type="number" min="0" step="0.001" value="${row.duty_rate ?? ""}" /></td>
+        <td>
+          <select data-k="status">
+            ${dispositions.map(d => `<option value="${d}"${(row.status || "in_bond") === d ? " selected" : ""}>${d}</option>`).join("")}
+          </select>
+        </td>
+        <td><input data-k="holds" value="${holdVal}" placeholder="customs_exam" /></td>
+        <td><input data-k="closed_on" type="date" value="${row.closed_on || ""}" /></td>
+        <td><input data-k="extensions" type="number" min="0" value="${row.extensions ?? 0}" /></td>
+      `;
+      lots.appendChild(tr);
+    }
+
+    function splitTags(value) {
+      return (value || "").split(",").map(part => part.trim()).filter(Boolean);
+    }
+
+    function readTable(tbody) {
+      return [...tbody.querySelectorAll("tr")].map(tr => {
+        const row = {};
+        tr.querySelectorAll("[data-k]").forEach(el => {
+          row[el.getAttribute("data-k")] = el.value.trim();
+        });
+        return row;
+      });
+    }
+
+    function applyPreset(p) {
+      const dwell = p.dwell_years ? `${p.dwell_years} year anniversary` : `${p.dwell_days} calendar days`;
+      const consume = p.allow_consumption ? "consumption ok" : "export/destroy only";
+      document.getElementById("policy").textContent =
+        `${p.name} · dwell ${dwell} · watch ${p.watch_days}d · free ${p.free_storage_days}d · ${consume}`;
+    }
+
+    function payload() {
+      return {
+        desk: {
+          id: document.getElementById("deskId").value.trim() || "CBW-A",
+          preset: preset.value,
+          as_of: document.getElementById("asOf").value || null,
+        },
+        lots: readTable(lots).filter(r => r.lot_id && r.admitted_on).map(r => ({
+          lot_id: r.lot_id,
+          entry_no: r.entry_no,
+          sku: r.sku,
+          admitted_on: r.admitted_on,
+          pallets: Number(r.pallets),
+          pieces: Math.max(1, Number(r.pallets) || 1),
+          value_usd: Number(r.value_usd),
+          duty_rate: Number(r.duty_rate),
+          status: r.status || "in_bond",
+          holds: splitTags(r.holds),
+          closed_on: r.closed_on || null,
+          extensions: Number(r.extensions || 0),
+        })),
+      };
+    }
+
+    function fillTicket(data) {
+      if (data.desk?.preset) preset.value = data.desk.preset;
+      const chosen = presets.find(p => p.id === preset.value);
+      if (chosen) applyPreset(chosen);
+      if (data.desk?.id) document.getElementById("deskId").value = data.desk.id;
+      if (data.desk?.as_of) document.getElementById("asOf").value = data.desk.as_of;
+      lots.innerHTML = "";
+      (data.lots || []).forEach(addLot);
+    }
+
+    async function boot() {
+      const body = await (await fetch("/api/presets")).json();
+      presets = body.regimes;
+      holds = body.holds || holds;
+      dispositions = body.dispositions || dispositions;
+      rule = body.rule || "";
+      document.getElementById("rule").textContent = rule;
+      presets.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.name}`;
+        preset.appendChild(opt);
+      });
+      preset.value = "cbw_5y";
+      applyPreset(presets.find(p => p.id === "cbw_5y"));
+      const examples = await (await fetch("/api/examples")).json();
+      examples.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name.replace(".json", "").replaceAll("-", " ");
+        example.appendChild(opt);
+      });
+      addLot({
+        lot_id: "L-1001",
+        entry_no: "21-2024-1001456",
+        sku: "COFFEE-GREEN",
+        admitted_on: "2024-01-15",
+        pallets: 12,
+        value_usd: 84000,
+        duty_rate: 0.10,
+        status: "in_bond",
+      });
+    }
+
+    preset.addEventListener("change", () => {
+      const p = presets.find(item => item.id === preset.value);
+      if (p) applyPreset(p);
+    });
+    document.getElementById("addLot").onclick = () => addLot();
+    example.addEventListener("change", async () => {
+      if (!example.value) return;
+      const data = await (await fetch("/api/examples/" + example.value)).json();
+      fillTicket(data);
+    });
+
+    document.getElementById("run").onclick = async () => {
+      error.textContent = "";
+      const res = await fetch("/api/clock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload()),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        error.textContent = data.error || "Clock failed";
+        document.getElementById("log").textContent = "";
+        ["statDuty","statStorage","statExpired","statStamp"].forEach(id => {
+          const el = document.getElementById(id);
+          el.className = "stat";
+          el.querySelector("b").textContent = "—";
+        });
+        const canvas = document.getElementById("view");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+      renderStats(data);
+      draw(data);
+      renderLog(data);
+    };
+
+    function renderStats(data) {
+      const set = (id, value, cls) => {
+        const el = document.getElementById(id);
+        el.className = "stat " + (cls || "");
+        el.querySelector("b").textContent = value;
+      };
+      set("statDuty", money(data.duty_at_risk), data.duty_at_risk ? "warn" : "good");
+      set("statStorage", money(data.storage_usd), data.storage_usd ? "warn" : "good");
+      set("statExpired", `${data.expired} / ${data.holds}`, (data.expired || data.holds) ? "bad" : "good");
+      const stamp = data.status === "ok" ? "OK" : data.status.toUpperCase();
+      set("statStamp", stamp, data.status === "ok" ? "good" : data.status === "watch" ? "warn" : "bad");
+    }
+
+    function renderLog(data) {
+      const log = document.getElementById("log");
+      const rows = (data.lots || []).map(lot => {
+        const cls = lot.status === "ok" || lot.status === "closed" ? "ok" : lot.status;
+        const hold = (lot.holds || []).join(",") || "—";
+        return `<div class="${cls}">${lot.lot_id}  ${lot.sku}  LFD ${lot.lfd}  ${lot.days_remaining}d  ${lot.status}  ${lot.action}  duty ${money(lot.duty_at_risk)}  hold ${hold}</div>`;
+      }).join("");
+      const pull = (data.pull_order || []).length
+        ? `<div class="ok">Pull first: ${(data.pull_order || []).join(" → ")}</div>`
+        : `<div class="ok">No pullable lots</div>`;
+      const blocked = (data.blocked || []).length
+        ? `<div class="hold">Blocked: ${data.blocked.join(", ")}</div>`
+        : "";
+      log.innerHTML = rows + pull + blocked;
+    }
+
+    function colorFor(status) {
+      if (status === "ok" || status === "closed") return "#52b788";
+      if (status === "watch") return "#e9c46a";
+      if (status === "hold") return "#f4a261";
+      if (status === "expired") return "#e76f51";
+      return "#6c757d";
+    }
+
+    function parseDay(stamp) {
+      const parts = String(stamp || "").split("-").map(Number);
+      if (parts.length !== 3) return 0;
+      return Date.UTC(parts[0], parts[1] - 1, parts[2]) / 86400000;
+    }
+
+    function draw(data) {
+      const canvas = document.getElementById("view");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const board = data.lots || [];
+      if (!board.length) {
+        ctx.fillStyle = "#9aa4b2";
+        ctx.font = "12px ui-monospace, monospace";
+        ctx.fillText("No lots to plot.", 32, 48);
+        return;
+      }
+      const asOf = data.desk && data.desk.as_of;
+      const times = [];
+      board.forEach(lot => {
+        times.push(parseDay(lot.admitted_on), parseDay(lot.lfd));
+        if (lot.closed_on) times.push(parseDay(lot.closed_on));
+      });
+      if (asOf) times.push(parseDay(asOf));
+      const x0 = Math.min(...times);
+      const x1 = Math.max(...times, x0 + 1);
+      const pad = 18;
+      const plotX = 96;
+      const plotW = canvas.width - plotX - pad;
+      const rowH = Math.min(56, (canvas.height - 48) / board.length);
+      board.forEach((lot, i) => {
+        drawRow(ctx, plotX, pad + i * rowH, plotW, rowH - 8, lot, x0, x1, asOf);
+      });
+      if (asOf) {
+        const xAt = (stamp) => plotX + ((parseDay(stamp) - x0) / Math.max(1, x1 - x0)) * plotW;
+        const ax = xAt(asOf);
+        ctx.strokeStyle = "#f4f1e6";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(ax, pad);
+        ctx.lineTo(ax, canvas.height - 24);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#f4f1e6";
+        ctx.font = "11px ui-monospace, monospace";
+        ctx.fillText(`as-of ${asOf}`, Math.min(ax + 6, canvas.width - 120), canvas.height - 12);
+      }
+    }
+
+    function drawRow(ctx, x, y, w, h, lot, x0, x1, asOf) {
+      ctx.fillStyle = "#c9d0dc";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillText(lot.lot_id, 12, y + 16);
+      const plotY = y + 6;
+      const plotH = h - 10;
+      ctx.fillStyle = "#121820";
+      ctx.fillRect(x, plotY, w, plotH);
+      ctx.strokeStyle = "#c9a227";
+      ctx.strokeRect(x, plotY, w, plotH);
+      const span = Math.max(1, x1 - x0);
+      const xAt = (stamp) => x + ((parseDay(stamp) - x0) / span) * w;
+      const start = xAt(lot.admitted_on);
+      const end = xAt(lot.closed_on || lot.lfd);
+      ctx.fillStyle = colorFor(lot.status);
+      ctx.globalAlpha = 0.9;
+      ctx.fillRect(start, plotY + 6, Math.max(3, end - start), plotH - 12);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#1b2433";
+      ctx.font = "10px ui-monospace, monospace";
+      if (end - start > 64) ctx.fillText(`${lot.sku}  ${lot.action}`, start + 6, plotY + plotH - 10);
+      const lfdX = xAt(lot.lfd);
+      ctx.fillStyle = "#9b1d20";
+      ctx.fillRect(lfdX, plotY + 2, 2, plotH - 4);
+    }
+
+    boot();
+  </script>
+</body>
+</html>

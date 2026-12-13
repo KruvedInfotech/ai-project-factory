@@ -1,0 +1,21 @@
+{
+  "desk": {
+    "id": "TIB-3",
+    "preset": "tib_1y",
+    "as_of": "2026-12-13"
+  },
+  "lots": [
+    {
+      "lot_id": "L-TIB9",
+      "entry_no": "23-2025-9002211",
+      "sku": "SHOW-PRESS",
+      "origin": "DE",
+      "admitted_on": "2025-06-01",
+      "pallets": 2,
+      "pieces": 2,
+      "value_usd": 25000,
+      "duty_rate": 0.12,
+      "status": "in_bond"
+    }
+  ]
+}
