@@ -1,0 +1,20 @@
+{
+  "desk": {
+    "id": "CELL-A",
+    "preset": "blast_std",
+    "as_of": "2026-12-15T08:00"
+  },
+  "lots": [
+    {
+      "lot_id": "L-4070",
+      "sku": "CHX-WING-8",
+      "family": "poultry",
+      "form": "carton",
+      "thickness_mm": 80,
+      "start_c": 4,
+      "pallets": 2,
+      "admitted_at": "2026-12-15T04:30",
+      "status": "in_cell"
+    }
+  ]
+}

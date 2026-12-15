@@ -1,0 +1,20 @@
+{
+  "desk": {
+    "id": "CHILL-2",
+    "preset": "chill_cook",
+    "as_of": "2026-12-15T08:00"
+  },
+  "lots": [
+    {
+      "lot_id": "L-5599",
+      "sku": "LASAGNA-PAN",
+      "family": "cooked_rte",
+      "form": "pallet",
+      "thickness_mm": 400,
+      "start_c": 70,
+      "pallets": 1,
+      "admitted_at": "2026-12-15T07:50",
+      "status": "in_cell"
+    }
+  ]
+}

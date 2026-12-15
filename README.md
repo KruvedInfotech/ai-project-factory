@@ -56,3 +56,25 @@ PYTHONPATH=src python3 -m loadfit serve --host 127.0.0.1 --port 8765
 ```
 
 Open `http://127.0.0.1:8765`, then **Pack load**. Full detail is in the [LoadFit README](projects/loadfit/README.md).
+
+### ChillPull — blast-freezer pull-time planner
+
+| | |
+| --- | --- |
+| **Date** | 2026-12-15 |
+| **Intended repo** | `https://github.com/KruvedInfotech/chillpull` (create this repo, then publish from the staged folder) |
+| **Staged source** | [`projects/chillpull`](projects/chillpull/) |
+| **What it is** | Cell-side pull clock. Newton + Plank to core target, cook-chill 2 h / 4 h windows, FIFO slots, raw/RTE split, pull-first board. |
+
+**How it works (short):** pull time is Newton's cooling to the freeze point, a thickness-scaled latent hold, then cooling to target. Watch, ready, hold, late, and unsafe stamp the board. Cook-chill lots that miss 57°C→21°C in 120 min or 21°C→5°C in 240 min are dumped. Raw and RTE cannot share a cell. Overflow waits for a slot.
+
+**How to run (from the staged folder):**
+
+```bash
+cd projects/chillpull
+PYTHONPATH=src python3 -m chillpull presets
+PYTHONPATH=src python3 -m chillpull plan examples/poultry-carton.json
+PYTHONPATH=src python3 -m chillpull serve --host 127.0.0.1 --port 8807
+```
+
+Open `http://127.0.0.1:8807`, then **Run plan**. Full detail is in the [ChillPull README](projects/chillpull/README.md).
