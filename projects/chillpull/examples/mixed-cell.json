@@ -1,0 +1,99 @@
+{
+  "desk": {
+    "id": "CELL-A",
+    "preset": "blast_std",
+    "as_of": "2026-12-15T08:00"
+  },
+  "lots": [
+    {
+      "lot_id": "L-LATE",
+      "sku": "CHX-WING-8",
+      "family": "poultry",
+      "form": "carton",
+      "thickness_mm": 80,
+      "start_c": 4,
+      "pallets": 2,
+      "admitted_at": "2026-12-15T04:30",
+      "status": "in_cell"
+    },
+    {
+      "lot_id": "L-READY",
+      "sku": "CHX-BREAST-12",
+      "family": "poultry",
+      "form": "carton",
+      "thickness_mm": 80,
+      "start_c": 4,
+      "pallets": 2,
+      "admitted_at": "2026-12-15T06:00",
+      "status": "in_cell"
+    },
+    {
+      "lot_id": "L-WATCH",
+      "sku": "CHX-THIGH-10",
+      "family": "poultry",
+      "form": "carton",
+      "thickness_mm": 80,
+      "start_c": 4,
+      "pallets": 2,
+      "admitted_at": "2026-12-15T06:10",
+      "status": "in_cell"
+    },
+    {
+      "lot_id": "L-OK",
+      "sku": "CHX-DRUM-10",
+      "family": "poultry",
+      "form": "carton",
+      "thickness_mm": 80,
+      "start_c": 4,
+      "pallets": 2,
+      "admitted_at": "2026-12-15T06:30",
+      "status": "in_cell"
+    },
+    {
+      "lot_id": "L-HOLD",
+      "sku": "CHX-MD-HOLD",
+      "family": "poultry",
+      "form": "carton",
+      "thickness_mm": 80,
+      "start_c": 4,
+      "pallets": 2,
+      "admitted_at": "2026-12-15T06:00",
+      "status": "in_cell",
+      "holds": ["metal_detect"]
+    },
+    {
+      "lot_id": "L-RTE",
+      "sku": "PIE-MEAT",
+      "family": "cooked_rte",
+      "form": "carton",
+      "thickness_mm": 80,
+      "start_c": 4,
+      "pallets": 1,
+      "admitted_at": "2026-12-15T06:30",
+      "status": "in_cell"
+    },
+    {
+      "lot_id": "L-WAIT",
+      "sku": "CHX-QUEUE",
+      "family": "poultry",
+      "form": "carton",
+      "thickness_mm": 80,
+      "start_c": 4,
+      "pallets": 2,
+      "admitted_at": "2026-12-15T07:00",
+      "status": "in_cell"
+    },
+    {
+      "lot_id": "L-OUT",
+      "sku": "CHX-GONE",
+      "family": "poultry",
+      "form": "carton",
+      "thickness_mm": 80,
+      "start_c": 4,
+      "pallets": 2,
+      "admitted_at": "2026-12-15T04:00",
+      "status": "pulled",
+      "pulled_at": "2026-12-15T07:00"
+    }
+  ]
+}

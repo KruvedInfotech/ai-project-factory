@@ -1,0 +1,20 @@
+{
+  "desk": {
+    "id": "SPIRAL-1",
+    "preset": "spiral_iqf",
+    "as_of": "2026-12-15T08:00"
+  },
+  "lots": [
+    {
+      "lot_id": "L-8810",
+      "sku": "PEA-IQF",
+      "family": "veg",
+      "form": "iqf_piece",
+      "thickness_mm": 15,
+      "start_c": 4,
+      "pallets": 1,
+      "admitted_at": "2026-12-15T07:55",
+      "status": "in_cell"
+    }
+  ]
+}
