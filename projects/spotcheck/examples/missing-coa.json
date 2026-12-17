@@ -1,0 +1,21 @@
+{
+  "desk": {
+    "id": "PAD-A",
+    "preset": "dry_pad",
+    "as_of": "2026-12-17T10:00"
+  },
+  "lots": [
+    {
+      "lot_id": "L-2204",
+      "sku": "OIL-5L",
+      "family": "dry_grocery",
+      "vendor": "Gulf Press",
+      "hold_reason": "pending_coa",
+      "lot_size": 80,
+      "pallets": 2,
+      "received_at": "2026-12-16T10:00",
+      "disposition": "open",
+      "coa": false
+    }
+  ]
+}

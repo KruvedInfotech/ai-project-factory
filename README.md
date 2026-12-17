@@ -56,3 +56,25 @@ PYTHONPATH=src python3 -m loadfit serve --host 127.0.0.1 --port 8765
 ```
 
 Open `http://127.0.0.1:8765`, then **Pack load**. Full detail is in the [LoadFit README](projects/loadfit/README.md).
+
+### SpotCheck — inbound quality hold-and-release desk
+
+| | |
+| --- | --- |
+| **Date** | 2026-12-17 |
+| **Intended repo** | `https://github.com/KruvedInfotech/spotcheck` (create this repo, then publish from the staged folder) |
+| **Staged source** | [`projects/spotcheck`](projects/spotcheck/) |
+| **What it is** | Dock-side hold pad. SLA clocks, COA/lab/photo/sample evidence, defect gates, temp dump, FIFO slots, putaway-first board. |
+
+**How it works (short):** a lot stays parked until evidence clears and the defect rate is at or under the pad accept percent. Critical defects reject. Missing COA, lab, photo, sample, or receipt temperature keeps the hold. Past the SLA is LATE; a perishable or GDP lot past max hold is REJECT and dump. Between accept and reject, or a label mismatch without a relabel, is QUARANTINE. Overflow waits for a slot.
+
+**How to run (from the staged folder):**
+
+```bash
+cd projects/spotcheck
+PYTHONPATH=src python3 -m spotcheck presets
+PYTHONPATH=src python3 -m spotcheck plan examples/grocery-clear.json
+PYTHONPATH=src python3 -m spotcheck serve --host 127.0.0.1 --port 8808
+```
+
+Open `http://127.0.0.1:8808`, then **Run plan**. Full detail is in the [SpotCheck README](projects/spotcheck/README.md).

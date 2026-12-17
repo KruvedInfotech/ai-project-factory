@@ -1,0 +1,23 @@
+{
+  "desk": {
+    "id": "PAD-A",
+    "preset": "dry_pad",
+    "as_of": "2026-12-17T10:00"
+  },
+  "lots": [
+    {
+      "lot_id": "L-2211",
+      "sku": "CARTON-A",
+      "family": "dry_grocery",
+      "vendor": "Pack Right",
+      "hold_reason": "spot_check",
+      "lot_size": 200,
+      "pallets": 4,
+      "received_at": "2026-12-17T06:00",
+      "disposition": "open",
+      "inspected_n": 80,
+      "defects": 4,
+      "critical": 0
+    }
+  ]
+}

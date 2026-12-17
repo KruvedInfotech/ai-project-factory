@@ -1,0 +1,24 @@
+{
+  "desk": {
+    "id": "PAD-C",
+    "preset": "chill_pad",
+    "as_of": "2026-12-17T10:00"
+  },
+  "lots": [
+    {
+      "lot_id": "L-3308",
+      "sku": "MILK-1L",
+      "family": "dairy",
+      "vendor": "Hill Dairy",
+      "hold_reason": "spot_check",
+      "lot_size": 80,
+      "pallets": 2,
+      "received_at": "2026-12-16T15:00",
+      "disposition": "open",
+      "receipt_c": 3,
+      "inspected_n": 13,
+      "defects": 0,
+      "critical": 0
+    }
+  ]
+}
