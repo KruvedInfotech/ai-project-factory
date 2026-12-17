@@ -1,0 +1,21 @@
+{
+  "desk": {
+    "id": "PAD-A",
+    "preset": "dry_pad",
+    "as_of": "2026-12-17T10:00"
+  },
+  "lots": [
+    {
+      "lot_id": "L-2205",
+      "sku": "FLOUR-25",
+      "family": "dry_grocery",
+      "vendor": "Mill West",
+      "hold_reason": "pending_coa",
+      "lot_size": 120,
+      "pallets": 3,
+      "received_at": "2026-12-15T18:00",
+      "disposition": "open",
+      "coa": false
+    }
+  ]
+}

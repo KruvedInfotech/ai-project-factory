@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SpotCheck — inbound hold desk</title>
+  <style>
+    :root {
+      --ink: #1c1612;
+      --paper: #efe4c8;
+      --board: #f7edd4;
+      --tape: #c1121f;
+      --ok: #2f6b4f;
+      --watch: #b7791f;
+      --line: rgba(28, 22, 18, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        repeating-linear-gradient(
+          135deg,
+          #1c1612 0 10px,
+          #e0a106 10px 20px,
+          #1c1612 20px 30px,
+          #e0a106 30px 40px
+        );
+      background-size: 56px 56px;
+    }
+    header, main section {
+      background: var(--paper);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      padding: 28px 32px 18px;
+      border-bottom: 3px solid var(--ink);
+    }
+    header h1 {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 28px;
+      margin: 0;
+    }
+    header p { margin: 6px 0 0; max-width: 68ch; }
+    .stamp {
+      border: 3px solid var(--tape);
+      color: var(--tape);
+      padding: 8px 12px;
+      font-family: ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 12px;
+      transform: rotate(-3deg);
+      background: #fff6;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 620px) minmax(0, 1fr);
+      gap: 0;
+      padding: 0 0 48px;
+      background: var(--paper);
+    }
+    section {
+      padding: 16px 32px;
+      min-width: 0;
+      border-right: 1px solid var(--line);
+    }
+    section + section { border-right: 0; }
+    h2 {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0 0 12px;
+    }
+    label { display: block; font-size: 13px; margin: 10px 0 4px; }
+    select, input, button { font: inherit; color: inherit; }
+    select, input[type="text"], input[type="number"], input[type="datetime-local"] {
+      width: 100%;
+      border: 1px solid var(--ink);
+      background: var(--board);
+      padding: 8px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .table-wrap { overflow-x: auto; max-width: 100%; }
+    table { width: 100%; min-width: 1080px; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 5px 3px; text-align: left; }
+    td input, td select { width: 100%; padding: 4px; min-width: 48px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button {
+      border: 2px solid var(--ink);
+      background: #e0a106;
+      color: var(--ink);
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.ghost { background: transparent; color: var(--ink); }
+    button:hover { filter: brightness(1.05); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      padding: 10px;
+      background: var(--board);
+    }
+    .stat b { display: block; font-size: 22px; font-family: ui-monospace, monospace; }
+    .stat.bad b { color: var(--tape); }
+    .stat.warn b { color: var(--watch); }
+    .stat.good b { color: var(--ok); }
+    .gantt-wrap { overflow-x: auto; max-width: 100%; }
+    canvas {
+      display: block;
+      width: max(100%, 720px);
+      height: auto;
+      aspect-ratio: 1100 / 520;
+      border: 1px solid var(--ink);
+      background: #1c1612;
+    }
+    .log { margin-top: 12px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .log .release, .log .released { color: var(--ok); }
+    .log .watch { color: var(--watch); }
+    .log .hold, .log .late, .log .reject, .log .rejected, .log .wait, .log .quarantine { color: var(--tape); }
+    .error { color: var(--tape); min-height: 1.2em; margin: 8px 0 0; }
+    @media (max-width: 960px) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      header, section { padding: 20px 16px; }
+      header { flex-direction: column; align-items: start; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .row { grid-template-columns: 1fr; }
+      table { min-width: 880px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>SpotCheck</h1>
+      <p>Inbound quality hold-and-release. Evidence, defect rate, and the hold clock decide putaway, 100% sort, return, or dump. Not a QMS.</p>
+    </div>
+    <div class="stamp">Hold pad · not a QMS</div>
+  </header>
+  <main>
+    <section>
+      <h2>Desk</h2>
+      <label for="preset">Preset</label>
+      <select id="preset"></select>
+      <div class="row">
+        <div>
+          <label for="deskId">Pad id</label>
+          <input id="deskId" type="text" value="PAD-A" />
+        </div>
+        <div>
+          <label for="example">Load example</label>
+          <select id="example">
+            <option value="">Choose…</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="asOf">As-of</label>
+          <input id="asOf" type="datetime-local" value="2026-12-17T10:00" />
+        </div>
+        <div>
+          <p id="policy" style="font-size:12px; opacity:0.8; margin: 28px 0 0"></p>
+        </div>
+      </div>
+      <p id="rule" style="font-size:12px; opacity:0.8"></p>
+
+      <h2>Lots</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Lot</th>
+              <th>SKU</th>
+              <th>Family</th>
+              <th>Vendor</th>
+              <th>Reason</th>
+              <th>Size</th>
+              <th>Pallets</th>
+              <th>Received</th>
+              <th>Disp.</th>
+              <th>n</th>
+              <th>Def</th>
+              <th>Crit</th>
+              <th>°C</th>
+              <th>COA</th>
+              <th>Photo</th>
+              <th>Lab</th>
+              <th>Relabel</th>
+            </tr>
+          </thead>
+          <tbody id="lots"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button type="button" id="addLot" class="ghost">Add lot</button>
+        <button type="button" id="run">Run plan</button>
+      </div>
+      <p class="error" id="error"></p>
+    </section>
+    <section>
+      <h2>Board</h2>
+      <div class="stats">
+        <div class="stat" id="statRelease"><span>Release / hold</span><b>—</b></div>
+        <div class="stat" id="statSlots"><span>Slots used</span><b>—</b></div>
+        <div class="stat" id="statRisk"><span>Late / reject</span><b>—</b></div>
+        <div class="stat" id="statStamp"><span>Stamp</span><b>—</b></div>
+      </div>
+      <div class="gantt-wrap">
+        <canvas id="view" width="1100" height="520"></canvas>
+      </div>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+  <script>
+    const lots = document.getElementById("lots");
+    const preset = document.getElementById("preset");
+    const example = document.getElementById("example");
+    const error = document.getElementById("error");
+    let presets = [];
+    let families = ["dry_grocery", "produce", "dairy", "meat", "frozen", "pharma", "chemical"];
+    let reasons = ["spot_check", "pending_coa", "damage_claim", "temp_abuse", "lab", "label_mismatch", "vendor_watch"];
+    let dispositions = ["open", "released", "rejected"];
+    let rule = "";
+
+    function toLocal(value) {
+      if (!value) return "";
+      return String(value).replace(" ", "T").slice(0, 16);
+    }
+
+    function boolOpts(value) {
+      const on = value === true || value === "true" || value === "1";
+      return `<option value="false"${on ? "" : " selected"}>no</option>
+              <option value="true"${on ? " selected" : ""}>yes</option>`;
+    }
+
+    function addLot(row = {}) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input data-k="lot_id" value="${row.lot_id || ""}" /></td>
+        <td><input data-k="sku" value="${row.sku || ""}" /></td>
+        <td>
+          <select data-k="family">
+            ${families.map(d => `<option value="${d}"${(row.family || "dry_grocery") === d ? " selected" : ""}>${d}</option>`).join("")}
+          </select>
+        </td>
+        <td><input data-k="vendor" value="${row.vendor || ""}" /></td>
+        <td>
+          <select data-k="hold_reason">
+            ${reasons.map(d => `<option value="${d}"${(row.hold_reason || "spot_check") === d ? " selected" : ""}>${d}</option>`).join("")}
+          </select>
+        </td>
+        <td><input data-k="lot_size" type="number" min="1" value="${row.lot_size ?? 80}" /></td>
+        <td><input data-k="pallets" type="number" min="1" value="${row.pallets ?? 1}" /></td>
+        <td><input data-k="received_at" type="datetime-local" value="${toLocal(row.received_at)}" /></td>
+        <td>
+          <select data-k="disposition">
+            ${dispositions.map(d => `<option value="${d}"${(row.disposition || "open") === d ? " selected" : ""}>${d}</option>`).join("")}
+          </select>
+        </td>
+        <td><input data-k="inspected_n" type="number" min="0" value="${row.inspected_n ?? 0}" /></td>
+        <td><input data-k="defects" type="number" min="0" value="${row.defects ?? 0}" /></td>
+        <td><input data-k="critical" type="number" min="0" value="${row.critical ?? 0}" /></td>
+        <td><input data-k="receipt_c" type="number" step="0.1" value="${row.receipt_c ?? ""}" /></td>
+        <td><select data-k="coa">${boolOpts(row.coa)}</select></td>
+        <td><select data-k="photo">${boolOpts(row.photo)}</select></td>
+        <td><select data-k="lab_clear">${boolOpts(row.lab_clear)}</select></td>
+        <td><select data-k="relabel">${boolOpts(row.relabel)}</select></td>
+      `;
+      lots.appendChild(tr);
+    }
+
+    function readTable(tbody) {
+      return [...tbody.querySelectorAll("tr")].map(tr => {
+        const row = {};
+        tr.querySelectorAll("[data-k]").forEach(el => {
+          row[el.getAttribute("data-k")] = el.value.trim();
+        });
+        return row;
+      });
+    }
+
+    function applyPreset(p) {
+      const slaH = (p.hold_sla_min / 60);
+      document.getElementById("policy").textContent =
+        `${p.name} · SLA ${slaH}h · watch ${p.watch_min} min · ${p.slots} slots · accept ${p.accept_pct}% / reject ${p.reject_pct}% · n≥${p.min_sample}`;
+    }
+
+    function numOrNull(value) {
+      if (value === "" || value == null) return null;
+      const n = Number(value);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function payload() {
+      return {
+        desk: {
+          id: document.getElementById("deskId").value.trim() || "PAD-A",
+          preset: preset.value,
+          as_of: document.getElementById("asOf").value || null,
+        },
+        lots: readTable(lots).filter(r => r.lot_id && r.received_at).map(r => ({
+          lot_id: r.lot_id,
+          sku: r.sku,
+          family: r.family,
+          vendor: r.vendor,
+          hold_reason: r.hold_reason,
+          lot_size: Number(r.lot_size),
+          pallets: Number(r.pallets),
+          received_at: r.received_at,
+          disposition: r.disposition || "open",
+          inspected_n: Number(r.inspected_n || 0),
+          defects: Number(r.defects || 0),
+          critical: Number(r.critical || 0),
+          receipt_c: numOrNull(r.receipt_c),
+          coa: r.coa === "true",
+          photo: r.photo === "true",
+          lab_clear: r.lab_clear === "true",
+          relabel: r.relabel === "true",
+        })),
+      };
+    }
+
+    function fillTicket(data) {
+      if (data.desk?.preset) preset.value = data.desk.preset;
+      const chosen = presets.find(p => p.id === preset.value);
+      if (chosen) applyPreset(chosen);
+      if (data.desk?.id) document.getElementById("deskId").value = data.desk.id;
+      if (data.desk?.as_of) document.getElementById("asOf").value = toLocal(data.desk.as_of);
+      lots.innerHTML = "";
+      (data.lots || []).forEach(addLot);
+    }
+
+    async function boot() {
+      const body = await (await fetch("/api/presets")).json();
+      presets = body.pads;
+      families = (body.families || []).map(f => f.id);
+      reasons = body.hold_reasons || reasons;
+      dispositions = body.dispositions || dispositions;
+      rule = body.rule || "";
+      document.getElementById("rule").textContent = rule;
+      presets.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.name;
+        preset.appendChild(opt);
+      });
+      preset.value = "dry_pad";
+      applyPreset(presets.find(p => p.id === "dry_pad"));
+      const examples = await (await fetch("/api/examples")).json();
+      examples.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name.replace(".json", "").replaceAll("-", " ");
+        example.appendChild(opt);
+      });
+      addLot({
+        lot_id: "L-2201",
+        sku: "RICE-10KG",
+        family: "dry_grocery",
+        vendor: "Northline Dry",
+        hold_reason: "spot_check",
+        lot_size: 200,
+        pallets: 4,
+        received_at: "2026-12-16T10:00",
+        disposition: "open",
+        inspected_n: 8,
+        defects: 0,
+        critical: 0,
+      });
+    }
+
+    preset.addEventListener("change", () => {
+      const p = presets.find(item => item.id === preset.value);
+      if (p) applyPreset(p);
+    });
+    document.getElementById("addLot").onclick = () => addLot();
+    example.addEventListener("change", async () => {
+      if (!example.value) return;
+      const data = await (await fetch("/api/examples/" + example.value)).json();
+      fillTicket(data);
+    });
+
+    document.getElementById("run").onclick = async () => {
+      error.textContent = "";
+      const res = await fetch("/api/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload()),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        error.textContent = data.error || "Plan failed";
+        document.getElementById("log").textContent = "";
+        ["statRelease","statSlots","statRisk","statStamp"].forEach(id => {
+          const el = document.getElementById(id);
+          el.className = "stat";
+          el.querySelector("b").textContent = "—";
+        });
+        const canvas = document.getElementById("view");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+      renderStats(data);
+      draw(data);
+      renderLog(data);
+    };
+
+    function renderStats(data) {
+      const set = (id, value, cls) => {
+        const el = document.getElementById(id);
+        el.className = "stat " + (cls || "");
+        el.querySelector("b").textContent = value;
+      };
+      set("statRelease", `${data.release} / ${data.holds}`, data.holds ? "warn" : "good");
+      set("statSlots", `${data.slots_used} / ${data.desk.slots}`, data.waiting ? "warn" : "good");
+      set("statRisk", `${data.late} / ${data.reject}`, (data.late || data.reject) ? "bad" : "good");
+      const stamp = data.status === "release" || data.status === "released" ? "OK" : data.status.toUpperCase();
+      const stampCls = (data.status === "release" || data.status === "released") ? "good"
+        : (data.status === "watch" || data.status === "hold") ? "warn" : "bad";
+      set("statStamp", stamp, stampCls);
+    }
+
+    function renderLog(data) {
+      const log = document.getElementById("log");
+      const rows = (data.lots || []).map(lot => {
+        const miss = (lot.missing || []).join(",") || "—";
+        return `<div class="${lot.status}">${lot.lot_id}  ${lot.sku}  due ${lot.due_at}  ${lot.remaining_min}m  ${lot.status}  ${lot.action}  miss ${miss}</div>`;
+      }).join("");
+      const put = (data.release_order || []).length
+        ? `<div class="release">Putaway first: ${(data.release_order || []).join(" → ")}</div>`
+        : `<div class="release">No lots ready to putaway</div>`;
+      const chase = (data.chase || []).length
+        ? `<div class="watch">Chase: ${data.chase.join(", ")}</div>` : "";
+      const sort = (data.sort || []).length
+        ? `<div class="quarantine">Sort: ${data.sort.join(", ")}</div>` : "";
+      const ret = (data.returns || []).length
+        ? `<div class="reject">Return / dump: ${data.returns.join(", ")}</div>` : "";
+      const queued = (data.queued || []).length
+        ? `<div class="wait">Queued: ${data.queued.join(", ")}</div>` : "";
+      log.innerHTML = rows + put + chase + sort + ret + queued;
+    }
+
+    function colorFor(status) {
+      if (status === "release" || status === "released") return "#52b788";
+      if (status === "watch") return "#e9c46a";
+      if (status === "hold" || status === "wait") return "#f4a261";
+      if (status === "quarantine") return "#9b5de5";
+      if (status === "late" || status === "reject" || status === "rejected") return "#c1121f";
+      return "#6c757d";
+    }
+
+    function parseStamp(stamp) {
+      const text = String(stamp || "").replace(" ", "T");
+      const t = Date.parse(text);
+      return Number.isFinite(t) ? t / 60000 : 0;
+    }
+
+    function draw(data) {
+      const canvas = document.getElementById("view");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const board = data.lots || [];
+      if (!board.length) {
+        ctx.fillStyle = "#cbb994";
+        ctx.font = "12px ui-monospace, monospace";
+        ctx.fillText("No lots to plot.", 32, 48);
+        return;
+      }
+      const asOf = data.desk && data.desk.as_of;
+      const times = [];
+      board.forEach(lot => {
+        times.push(parseStamp(lot.received_at), parseStamp(lot.due_at));
+        if (lot.closed_at) times.push(parseStamp(lot.closed_at));
+      });
+      if (asOf) times.push(parseStamp(asOf));
+      const x0 = Math.min(...times);
+      const x1 = Math.max(...times, x0 + 1);
+      const pad = 18;
+      const plotX = 96;
+      const plotW = canvas.width - plotX - pad;
+      const rowH = Math.min(56, (canvas.height - 48) / board.length);
+      board.forEach((lot, i) => {
+        drawRow(ctx, plotX, pad + i * rowH, plotW, rowH - 8, lot, x0, x1);
+      });
+      if (asOf) {
+        const xAt = (stamp) => plotX + ((parseStamp(stamp) - x0) / Math.max(1, x1 - x0)) * plotW;
+        const ax = xAt(asOf);
+        ctx.strokeStyle = "#f4e4bc";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(ax, pad);
+        ctx.lineTo(ax, canvas.height - 24);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#f4e4bc";
+        ctx.font = "11px ui-monospace, monospace";
+        ctx.fillText(`as-of ${asOf}`, Math.min(ax + 6, canvas.width - 140), canvas.height - 12);
+      }
+    }
+
+    function drawRow(ctx, x, y, w, h, lot, x0, x1) {
+      ctx.fillStyle = "#cbb994";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillText(lot.lot_id, 12, y + 16);
+      const plotY = y + 6;
+      const plotH = h - 10;
+      ctx.fillStyle = "#120e0b";
+      ctx.fillRect(x, plotY, w, plotH);
+      ctx.strokeStyle = "#e0a106";
+      ctx.strokeRect(x, plotY, w, plotH);
+      const span = Math.max(1, x1 - x0);
+      const xAt = (stamp) => x + ((parseStamp(stamp) - x0) / span) * w;
+      const start = xAt(lot.received_at);
+      const end = xAt(lot.closed_at || lot.due_at);
+      ctx.fillStyle = colorFor(lot.status);
+      ctx.globalAlpha = 0.9;
+      ctx.fillRect(start, plotY + 6, Math.max(3, end - start), plotH - 12);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#1c1612";
+      ctx.font = "10px ui-monospace, monospace";
+      if (end - start > 72) ctx.fillText(`${lot.sku}  ${lot.action}`, start + 6, plotY + plotH - 10);
+    }
+
+    boot();
+  </script>
+</body>
+</html>

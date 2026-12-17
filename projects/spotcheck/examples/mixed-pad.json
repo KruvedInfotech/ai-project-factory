@@ -1,0 +1,117 @@
+{
+  "desk": {
+    "id": "PAD-A",
+    "preset": "dry_pad",
+    "as_of": "2026-12-17T10:00",
+    "slots": 10
+  },
+  "lots": [
+    {
+      "lot_id": "L-LATE",
+      "sku": "SUGAR-50",
+      "family": "dry_grocery",
+      "vendor": "Cane Dock",
+      "hold_reason": "pending_coa",
+      "lot_size": 60,
+      "pallets": 2,
+      "received_at": "2026-12-15T09:00",
+      "disposition": "open",
+      "coa": false
+    },
+    {
+      "lot_id": "L-WATCH",
+      "sku": "FLOUR-25",
+      "family": "dry_grocery",
+      "vendor": "Mill West",
+      "hold_reason": "pending_coa",
+      "lot_size": 120,
+      "pallets": 2,
+      "received_at": "2026-12-15T18:00",
+      "disposition": "open",
+      "coa": false
+    },
+    {
+      "lot_id": "L-HOLD",
+      "sku": "OIL-5L",
+      "family": "dry_grocery",
+      "vendor": "Gulf Press",
+      "hold_reason": "pending_coa",
+      "lot_size": 80,
+      "pallets": 2,
+      "received_at": "2026-12-16T10:00",
+      "disposition": "open",
+      "coa": false
+    },
+    {
+      "lot_id": "L-REL",
+      "sku": "RICE-10KG",
+      "family": "dry_grocery",
+      "vendor": "Northline Dry",
+      "hold_reason": "spot_check",
+      "lot_size": 200,
+      "pallets": 2,
+      "received_at": "2026-12-16T10:00",
+      "disposition": "open",
+      "inspected_n": 8,
+      "defects": 0,
+      "critical": 0
+    },
+    {
+      "lot_id": "L-Q",
+      "sku": "CARTON-A",
+      "family": "dry_grocery",
+      "vendor": "Pack Right",
+      "hold_reason": "spot_check",
+      "lot_size": 200,
+      "pallets": 1,
+      "received_at": "2026-12-16T12:00",
+      "disposition": "open",
+      "inspected_n": 80,
+      "defects": 4,
+      "critical": 0
+    },
+    {
+      "lot_id": "L-REJ",
+      "sku": "JAR-SAUCE",
+      "family": "dry_grocery",
+      "vendor": "Glassline",
+      "hold_reason": "spot_check",
+      "lot_size": 96,
+      "pallets": 1,
+      "received_at": "2026-12-16T14:00",
+      "disposition": "open",
+      "inspected_n": 8,
+      "defects": 1,
+      "critical": 1
+    },
+    {
+      "lot_id": "L-WAIT",
+      "sku": "BEAN-CASE",
+      "family": "dry_grocery",
+      "vendor": "Northline Dry",
+      "hold_reason": "spot_check",
+      "lot_size": 40,
+      "pallets": 4,
+      "received_at": "2026-12-16T16:00",
+      "disposition": "open",
+      "inspected_n": 8,
+      "defects": 0,
+      "critical": 0
+    },
+    {
+      "lot_id": "L-OUT",
+      "sku": "SALT-25",
+      "family": "dry_grocery",
+      "vendor": "Cane Dock",
+      "hold_reason": "spot_check",
+      "lot_size": 50,
+      "pallets": 2,
+      "received_at": "2026-12-16T08:00",
+      "disposition": "released",
+      "inspected_n": 8,
+      "defects": 0,
+      "critical": 0,
+      "closed_at": "2026-12-16T18:00"
+    }
+  ]
+}

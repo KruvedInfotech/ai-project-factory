@@ -1,0 +1,24 @@
+{
+  "desk": {
+    "id": "PAD-C",
+    "preset": "chill_pad",
+    "as_of": "2026-12-17T10:00"
+  },
+  "lots": [
+    {
+      "lot_id": "L-3302",
+      "sku": "YOG-CUP",
+      "family": "dairy",
+      "vendor": "Hill Dairy",
+      "hold_reason": "temp_abuse",
+      "lot_size": 48,
+      "pallets": 2,
+      "received_at": "2026-12-17T08:00",
+      "disposition": "open",
+      "receipt_c": 12,
+      "inspected_n": 13,
+      "defects": 0,
+      "critical": 0
+    }
+  ]
+}
