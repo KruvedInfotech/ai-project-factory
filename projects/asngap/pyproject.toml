@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asngap"
+version = "0.1.0"
+description = "Inbound ASN vs physical count desk: OS&D stamps, seal holds, receive SLA, FIFO dock slots."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Kruved Infotech" }]
+keywords = ["logistics", "warehouse", "inbound", "ASN", "OSD", "receiving"]
+dependencies = []
+
+[project.scripts]
+asngap = "asngap.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+asngap = ["static/*"]

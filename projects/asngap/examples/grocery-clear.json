@@ -1,0 +1,31 @@
+{
+  "desk": {
+    "id": "DOCK-3",
+    "preset": "grocery_dc",
+    "as_of": "2026-12-19T10:00"
+  },
+  "lines": [
+    {
+      "line_id": "A-101",
+      "sku": "RICE-10KG",
+      "family": "dry_grocery",
+      "vendor": "Northline Dry",
+      "expected": 200,
+      "counted": 200,
+      "damaged": 0,
+      "pallets": 4,
+      "arrived_at": "2026-12-19T08:00"
+    },
+    {
+      "line_id": "A-102",
+      "sku": "SUGAR-50",
+      "family": "dry_grocery",
+      "vendor": "Cane Dock",
+      "expected": 80,
+      "counted": 80,
+      "damaged": 0,
+      "pallets": 2,
+      "arrived_at": "2026-12-19T08:10"
+    }
+  ]
+}

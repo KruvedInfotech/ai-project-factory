@@ -1,0 +1,93 @@
+{
+  "desk": {
+    "id": "DOCK-3",
+    "preset": "grocery_dc",
+    "as_of": "2026-12-19T10:00",
+    "slots": 8
+  },
+  "lines": [
+    {
+      "line_id": "L-MATCH",
+      "sku": "RICE-10KG",
+      "family": "dry_grocery",
+      "vendor": "Northline Dry",
+      "expected": 80,
+      "counted": 80,
+      "pallets": 2,
+      "arrived_at": "2026-12-19T06:00"
+    },
+    {
+      "line_id": "L-SHORT",
+      "sku": "FLOUR-25",
+      "family": "dry_grocery",
+      "vendor": "Mill West",
+      "expected": 100,
+      "counted": 90,
+      "pallets": 2,
+      "arrived_at": "2026-12-19T06:10"
+    },
+    {
+      "line_id": "L-OVER",
+      "sku": "OIL-5L",
+      "family": "dry_grocery",
+      "vendor": "Gulf Press",
+      "expected": 40,
+      "counted": 48,
+      "pallets": 1,
+      "arrived_at": "2026-12-19T06:20"
+    },
+    {
+      "line_id": "L-DMG",
+      "sku": "JAR-SAUCE",
+      "family": "dry_grocery",
+      "vendor": "Glassline",
+      "expected": 24,
+      "counted": 24,
+      "damaged": 3,
+      "pallets": 1,
+      "arrived_at": "2026-12-19T06:30"
+    },
+    {
+      "line_id": "L-MISS",
+      "sku": "BEAN-CASE",
+      "family": "dry_grocery",
+      "vendor": "Northline Dry",
+      "expected": 16,
+      "counted": 0,
+      "pallets": 1,
+      "arrived_at": "2026-12-19T06:40"
+    },
+    {
+      "line_id": "L-BLIND",
+      "sku": "CARTON-X",
+      "family": "dry_grocery",
+      "vendor": "Pack Right",
+      "expected": 0,
+      "counted": 8,
+      "pallets": 1,
+      "arrived_at": "2026-12-19T06:50"
+    },
+    {
+      "line_id": "L-WAIT",
+      "sku": "SALT-25",
+      "family": "dry_grocery",
+      "vendor": "Cane Dock",
+      "expected": 40,
+      "counted": 40,
+      "pallets": 4,
+      "arrived_at": "2026-12-19T07:00"
+    },
+    {
+      "line_id": "L-OUT",
+      "sku": "TEA-100",
+      "family": "dry_grocery",
+      "vendor": "Cane Dock",
+      "expected": 20,
+      "counted": 20,
+      "pallets": 1,
+      "arrived_at": "2026-12-19T05:00",
+      "disposition": "posted",
+      "closed_at": "2026-12-19T07:30"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "desk": {
+    "id": "DOCK-3",
+    "preset": "grocery_dc",
+    "as_of": "2026-12-19T10:00"
+  },
+  "lines": [
+    {
+      "line_id": "A-701",
+      "sku": "SOUP-CAN",
+      "family": "dry_grocery",
+      "vendor": "Tin Mill",
+      "expected": 10,
+      "counted": 10,
+      "damaged": 0,
+      "pallets": 1,
+      "arrived_at": "2026-12-19T08:30",
+      "uom": "case",
+      "pack": 12
+    }
+  ]
+}

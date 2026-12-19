@@ -1,0 +1,20 @@
+{
+  "desk": {
+    "id": "DOCK-P",
+    "preset": "produce_dc",
+    "as_of": "2026-12-19T10:00"
+  },
+  "lines": [
+    {
+      "line_id": "P-11",
+      "sku": "ROMAINE",
+      "family": "produce",
+      "vendor": "Green Cut",
+      "expected": 100,
+      "counted": 97,
+      "damaged": 0,
+      "pallets": 2,
+      "arrived_at": "2026-12-19T09:00"
+    }
+  ]
+}

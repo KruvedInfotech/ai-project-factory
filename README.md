@@ -56,3 +56,25 @@ PYTHONPATH=src python3 -m loadfit serve --host 127.0.0.1 --port 8765
 ```
 
 Open `http://127.0.0.1:8765`, then **Pack load**. Full detail is in the [LoadFit README](projects/loadfit/README.md).
+
+### AsnGap — inbound ASN vs physical count desk
+
+| | |
+| --- | --- |
+| **Date** | 2026-12-19 |
+| **Intended repo** | `https://github.com/KruvedInfotech/asngap` (create this repo, then publish from the staged folder) |
+| **Staged source** | [`projects/asngap`](projects/asngap/) |
+| **What it is** | Dock-side OS&D desk. ASN vs count, short/over/damage/blind/missing stamps, seal hold, receive SLA, FIFO slots. |
+
+**How it works (short):** good units are counted minus damaged. Inside short and over tolerance, and at or under the damage percent, is MATCH and posts to stock. Beyond short is SHORT (claim); a zero count is MISSING. Beyond over is OVER (hold extra). Damage over the damage percent is DAMAGE. Counted with no ASN qty is BLIND and quarantines. A missing count or a broken seal holds the line. Past the receive SLA is LATE. Overflow waits for a dock slot.
+
+**How to run (from the staged folder):**
+
+```bash
+cd projects/asngap
+PYTHONPATH=src python3 -m asngap presets
+PYTHONPATH=src python3 -m asngap plan examples/grocery-clear.json
+PYTHONPATH=src python3 -m asngap serve --host 127.0.0.1 --port 8809
+```
+
+Open `http://127.0.0.1:8809`, then **Run plan**. Full detail is in the [AsnGap README](projects/asngap/README.md).

@@ -1,0 +1,20 @@
+{
+  "desk": {
+    "id": "DOCK-3",
+    "preset": "grocery_dc",
+    "as_of": "2026-12-19T10:00"
+  },
+  "lines": [
+    {
+      "line_id": "A-401",
+      "sku": "JAR-SAUCE",
+      "family": "dry_grocery",
+      "vendor": "Glassline",
+      "expected": 96,
+      "counted": 96,
+      "damaged": 8,
+      "pallets": 2,
+      "arrived_at": "2026-12-19T08:00"
+    }
+  ]
+}
