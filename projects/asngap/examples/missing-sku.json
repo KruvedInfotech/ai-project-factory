@@ -1,0 +1,20 @@
+{
+  "desk": {
+    "id": "DOCK-3",
+    "preset": "grocery_dc",
+    "as_of": "2026-12-19T10:00"
+  },
+  "lines": [
+    {
+      "line_id": "A-302",
+      "sku": "BEAN-CASE",
+      "family": "dry_grocery",
+      "vendor": "Northline Dry",
+      "expected": 40,
+      "counted": 0,
+      "damaged": 0,
+      "pallets": 1,
+      "arrived_at": "2026-12-19T08:00"
+    }
+  ]
+}

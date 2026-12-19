@@ -1,0 +1,20 @@
+{
+  "desk": {
+    "id": "DOCK-3",
+    "preset": "grocery_dc",
+    "as_of": "2026-12-19T10:00"
+  },
+  "lines": [
+    {
+      "line_id": "A-202",
+      "sku": "OIL-5L",
+      "family": "dry_grocery",
+      "vendor": "Gulf Press",
+      "expected": 48,
+      "counted": 54,
+      "damaged": 0,
+      "pallets": 2,
+      "arrived_at": "2026-12-19T08:00"
+    }
+  ]
+}

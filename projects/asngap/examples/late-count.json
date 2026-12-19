@@ -1,0 +1,18 @@
+{
+  "desk": {
+    "id": "DOCK-3",
+    "preset": "grocery_dc",
+    "as_of": "2026-12-19T10:00"
+  },
+  "lines": [
+    {
+      "line_id": "A-501",
+      "sku": "SALT-25",
+      "family": "dry_grocery",
+      "vendor": "Cane Dock",
+      "expected": 50,
+      "pallets": 2,
+      "arrived_at": "2026-12-19T05:00"
+    }
+  ]
+}
