@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pickshort"
+version = "0.1.0"
+description = "Short-pick exception desk: replen-and-fill, substitute, split, freeze-count, drop, or escalate."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Kruved Infotech" }]
+keywords = ["logistics", "warehouse", "picking", "short-pick", "exception"]
+dependencies = []
+
+[project.scripts]
+pickshort = "pickshort.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pickshort = ["static/*"]

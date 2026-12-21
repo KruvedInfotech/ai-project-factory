@@ -1,0 +1,24 @@
+{
+  "desk": {
+    "id": "WAVE-A",
+    "preset": "grocery_dc",
+    "as_of": "2026-12-21T14:00"
+  },
+  "lines": [
+    {
+      "line_id": "P-105",
+      "order_id": "SO-4405",
+      "sku": "SALT-25",
+      "family": "dry_grocery",
+      "customer": "Metro Grocers",
+      "ordered": 12,
+      "picked": 4,
+      "face_on_hand": 0,
+      "reserve_qty": 0,
+      "replen_eta_min": 25,
+      "reason": "empty_face",
+      "cutoff_at": "2026-12-21T14:15",
+      "picked_at": "2026-12-21T13:50"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "desk": {
+    "id": "WAVE-P",
+    "preset": "pharma_dc",
+    "as_of": "2026-12-21T14:00"
+  },
+  "lines": [
+    {
+      "line_id": "P-301",
+      "order_id": "RX-119",
+      "sku": "AMX-500",
+      "family": "pharma",
+      "customer": "City Clinic",
+      "customer_class": "standard",
+      "ordered": 6,
+      "picked": 2,
+      "face_on_hand": 0,
+      "reserve_qty": 0,
+      "substitute_sku": "AMX-250",
+      "substitute_qty": 12,
+      "reason": "empty_face",
+      "cutoff_at": "2026-12-21T15:00",
+      "picked_at": "2026-12-21T13:50"
+    }
+  ]
+}
