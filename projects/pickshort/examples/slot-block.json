@@ -1,0 +1,40 @@
+{
+  "desk": {
+    "id": "WAVE-A",
+    "preset": "grocery_dc",
+    "as_of": "2026-12-21T14:00",
+    "replen_slots": 2
+  },
+  "lines": [
+    {
+      "line_id": "L-EARLY",
+      "order_id": "SO-4501",
+      "sku": "RICE-10KG",
+      "family": "dry_grocery",
+      "customer": "Metro Grocers",
+      "ordered": 40,
+      "picked": 0,
+      "face_on_hand": 0,
+      "reserve_qty": 40,
+      "walkers": 2,
+      "reason": "empty_face",
+      "cutoff_at": "2026-12-21T15:00",
+      "picked_at": "2026-12-21T13:00"
+    },
+    {
+      "line_id": "L-LATE",
+      "order_id": "SO-4502",
+      "sku": "SUGAR-50",
+      "family": "dry_grocery",
+      "customer": "Metro Grocers",
+      "ordered": 12,
+      "picked": 0,
+      "face_on_hand": 0,
+      "reserve_qty": 12,
+      "walkers": 1,
+      "reason": "empty_face",
+      "cutoff_at": "2026-12-21T16:00",
+      "picked_at": "2026-12-21T13:10"
+    }
+  ]
+}

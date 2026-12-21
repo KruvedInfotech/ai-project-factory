@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PickShort — short-pick desk</title>
+  <style>
+    :root {
+      --ink: #1a1208;
+      --paper: #f3e3b3;
+      --board: #fff6d8;
+      --tape: #c61a7a;
+      --ok: #1f6b3a;
+      --watch: #c46b12;
+      --line: rgba(26, 18, 8, 0.16);
+      --carbon: #2b2114;
+      --magenta: #e11383;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        repeating-linear-gradient(
+          0deg,
+          #2b2114 0 10px,
+          #3a2d1c 10px 12px
+        );
+    }
+    header, main section { background: var(--paper); }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      padding: 28px 32px 18px;
+      border-bottom: 6px solid var(--magenta);
+    }
+    header h1 {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-size: 28px;
+      margin: 0;
+    }
+    header p { margin: 6px 0 0; max-width: 68ch; }
+    .stamp {
+      border: 3px solid var(--tape);
+      color: var(--tape);
+      padding: 8px 12px;
+      font-family: ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 12px;
+      transform: rotate(-2deg);
+      background: #fff8;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 720px) minmax(0, 1fr);
+      gap: 0;
+      padding: 0 0 48px;
+      background: var(--paper);
+    }
+    section {
+      padding: 16px 32px;
+      min-width: 0;
+      border-right: 1px solid var(--line);
+    }
+    section + section { border-right: 0; }
+    h2 {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0 0 12px;
+    }
+    label { display: block; font-size: 13px; margin: 10px 0 4px; }
+    select, input, button { font: inherit; color: inherit; }
+    select, input[type="text"], input[type="number"], input[type="datetime-local"] {
+      width: 100%;
+      border: 1px solid var(--ink);
+      background: var(--board);
+      padding: 8px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .table-wrap { overflow-x: auto; max-width: 100%; }
+    table { width: 100%; min-width: 1280px; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 5px 3px; text-align: left; }
+    td input, td select { width: 100%; padding: 4px; min-width: 48px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button {
+      border: 2px solid var(--ink);
+      background: var(--magenta);
+      color: #fff;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.ghost { background: transparent; color: var(--ink); }
+    button:hover { filter: brightness(1.05); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      padding: 10px;
+      background: var(--board);
+    }
+    .stat b { display: block; font-size: 22px; font-family: ui-monospace, monospace; }
+    .stat.bad b { color: var(--tape); }
+    .stat.warn b { color: var(--watch); }
+    .stat.good b { color: var(--ok); }
+    .gantt-wrap { overflow-x: auto; max-width: 100%; }
+    canvas {
+      display: block;
+      width: max(100%, 720px);
+      height: auto;
+      aspect-ratio: 1100 / 520;
+      border: 1px solid var(--ink);
+      background: var(--carbon);
+    }
+    .log { margin-top: 12px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .log .clear, .log .fill, .log .filled { color: var(--ok); }
+    .log .sub, .log .wait { color: var(--watch); }
+    .log .split, .log .count, .log .drop, .log .escalate,
+    .log .dropped, .log .counted { color: var(--tape); }
+    .error { color: var(--tape); min-height: 1.2em; margin: 8px 0 0; }
+    @media (max-width: 960px) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      header, section { padding: 20px 16px; }
+      header { flex-direction: column; align-items: start; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .row { grid-template-columns: 1fr; }
+      table { min-width: 960px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>PickShort</h1>
+      <p>Short-pick exceptions. Replen, substitute, split, freeze-count, drop, or escalate — plus the cutoff clock. Not a WMS.</p>
+    </div>
+    <div class="stamp">Pick ticket · not a WMS</div>
+  </header>
+  <main>
+    <section>
+      <h2>Desk</h2>
+      <label for="preset">Preset</label>
+      <select id="preset"></select>
+      <div class="row">
+        <div>
+          <label for="deskId">Wave id</label>
+          <input id="deskId" type="text" value="WAVE-A" />
+        </div>
+        <div>
+          <label for="example">Load example</label>
+          <select id="example">
+            <option value="">Choose…</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="asOf">As-of</label>
+          <input id="asOf" type="datetime-local" value="2026-12-21T14:00" />
+        </div>
+        <div>
+          <p id="policy" style="font-size:12px; opacity:0.8; margin: 28px 0 0"></p>
+        </div>
+      </div>
+      <p id="rule" style="font-size:12px; opacity:0.8"></p>
+
+      <h2>Lines</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Line</th>
+              <th>Order</th>
+              <th>SKU</th>
+              <th>Family</th>
+              <th>Customer</th>
+              <th>Class</th>
+              <th>Ord</th>
+              <th>Pick</th>
+              <th>Face</th>
+              <th>Rsv</th>
+              <th>ETA</th>
+              <th>Reason</th>
+              <th>Cutoff</th>
+              <th>Picked at</th>
+              <th>Disp.</th>
+              <th>UOM</th>
+              <th>Pack</th>
+            </tr>
+          </thead>
+          <tbody id="lines"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button type="button" id="addLine" class="ghost">Add line</button>
+        <button type="button" id="run">Run plan</button>
+      </div>
+      <p class="error" id="error"></p>
+    </section>
+    <section>
+      <h2>Board</h2>
+      <div class="stats">
+        <div class="stat" id="statFill"><span>Fill / count</span><b>—</b></div>
+        <div class="stat" id="statSlots"><span>Walkers used</span><b>—</b></div>
+        <div class="stat" id="statRisk"><span>Drop / escalate</span><b>—</b></div>
+        <div class="stat" id="statStamp"><span>Stamp</span><b>—</b></div>
+      </div>
+      <div class="gantt-wrap">
+        <canvas id="view" width="1100" height="520"></canvas>
+      </div>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+  <script>
+    const lines = document.getElementById("lines");
+    const preset = document.getElementById("preset");
+    const example = document.getElementById("example");
+    const error = document.getElementById("error");
+    let presets = [];
+    let families = ["dry_grocery", "produce", "dairy", "meat", "frozen", "pharma", "parcel"];
+    let dispositions = ["open", "filled", "dropped", "counted"];
+    let reasons = ["empty_face", "damaged", "wrong_lot", "system_vs_physical", "lot_expired"];
+    let classes = ["standard", "priority", "sla"];
+    let uoms = ["each", "case"];
+    let rule = "";
+
+    function toLocal(value) {
+      if (!value) return "";
+      return String(value).replace(" ", "T").slice(0, 16);
+    }
+
+    function addLine(row = {}) {
+      const tr = document.createElement("tr");
+      const eta = row.replen_eta_min === undefined || row.replen_eta_min === null ? "" : row.replen_eta_min;
+      tr.innerHTML = `
+        <td><input data-k="line_id" value="${row.line_id || ""}" /></td>
+        <td><input data-k="order_id" value="${row.order_id || ""}" /></td>
+        <td><input data-k="sku" value="${row.sku || ""}" /></td>
+        <td>
+          <select data-k="family">
+            ${families.map(d => `<option value="${d}"${(row.family || "dry_grocery") === d ? " selected" : ""}>${d}</option>`).join("")}
+          </select>
+        </td>
+        <td><input data-k="customer" value="${row.customer || ""}" /></td>
+        <td>
+          <select data-k="customer_class">
+            ${classes.map(d => `<option value="${d}"${(row.customer_class || "standard") === d ? " selected" : ""}>${d}</option>`).join("")}
+          </select>
+        </td>
+        <td><input data-k="ordered" type="number" min="1" value="${row.ordered ?? 12}" /></td>
+        <td><input data-k="picked" type="number" min="0" value="${row.picked ?? 0}" /></td>
+        <td><input data-k="face_on_hand" type="number" min="0" value="${row.face_on_hand ?? 0}" /></td>
+        <td><input data-k="reserve_qty" type="number" min="0" value="${row.reserve_qty ?? 0}" /></td>
+        <td><input data-k="replen_eta_min" type="number" min="1" value="${eta}" /></td>
+        <td>
+          <select data-k="reason">
+            ${reasons.map(d => `<option value="${d}"${(row.reason || "empty_face") === d ? " selected" : ""}>${d}</option>`).join("")}
+          </select>
+        </td>
+        <td><input data-k="cutoff_at" type="datetime-local" value="${toLocal(row.cutoff_at)}" /></td>
+        <td><input data-k="picked_at" type="datetime-local" value="${toLocal(row.picked_at)}" /></td>
+        <td>
+          <select data-k="disposition">
+            ${dispositions.map(d => `<option value="${d}"${(row.disposition || "open") === d ? " selected" : ""}>${d}</option>`).join("")}
+          </select>
+        </td>
+        <td>
+          <select data-k="uom">
+            ${uoms.map(d => `<option value="${d}"${(row.uom || "each") === d ? " selected" : ""}>${d}</option>`).join("")}
+          </select>
+        </td>
+        <td><input data-k="pack" type="number" min="1" value="${row.pack ?? 1}" /></td>
+      `;
+      lines.appendChild(tr);
+    }
+
+    function readTable(tbody) {
+      return [...tbody.querySelectorAll("tr")].map(tr => {
+        const row = {};
+        tr.querySelectorAll("[data-k]").forEach(el => {
+          row[el.getAttribute("data-k")] = el.value.trim();
+        });
+        return row;
+      });
+    }
+
+    function applyPreset(p) {
+      document.getElementById("policy").textContent =
+        `${p.name} · wait ${p.wait_min}m · watch ${p.watch_min}m · ${p.replen_slots} walkers · ` +
+        `${p.allow_sub ? "sub" : "no-sub"} · ${p.allow_split ? "split" : "no-split"} · ` +
+        `${p.count_on_empty ? "count-empty" : "skip-empty"} · ${p.drop_ok ? "drop-ok" : "no-drop"}`;
+    }
+
+    function payload() {
+      return {
+        desk: {
+          id: document.getElementById("deskId").value.trim() || "WAVE-A",
+          preset: preset.value,
+          as_of: document.getElementById("asOf").value || null,
+        },
+        lines: readTable(lines).filter(r => r.line_id && r.cutoff_at && r.picked_at).map(r => {
+          const row = {
+            line_id: r.line_id,
+            order_id: r.order_id,
+            sku: r.sku,
+            family: r.family,
+            customer: r.customer,
+            customer_class: r.customer_class || "standard",
+            ordered: Number(r.ordered || 0),
+            picked: Number(r.picked || 0),
+            face_on_hand: Number(r.face_on_hand || 0),
+            reserve_qty: Number(r.reserve_qty || 0),
+            reason: r.reason || "empty_face",
+            cutoff_at: r.cutoff_at,
+            picked_at: r.picked_at,
+            disposition: r.disposition || "open",
+            uom: r.uom || "each",
+            pack: Number(r.pack || 1),
+          };
+          if (r.replen_eta_min !== "") row.replen_eta_min = Number(r.replen_eta_min);
+          return row;
+        }),
+      };
+    }
+
+    function fillTicket(data) {
+      if (data.desk?.preset) preset.value = data.desk.preset;
+      const chosen = presets.find(p => p.id === preset.value);
+      if (chosen) applyPreset(chosen);
+      if (data.desk?.id) document.getElementById("deskId").value = data.desk.id;
+      if (data.desk?.as_of) document.getElementById("asOf").value = toLocal(data.desk.as_of);
+      lines.innerHTML = "";
+      (data.lines || data.picks || []).forEach(addLine);
+    }
+
+    async function boot() {
+      const body = await (await fetch("/api/presets")).json();
+      presets = body.floors;
+      families = (body.families || []).map(f => f.id);
+      dispositions = body.dispositions || dispositions;
+      reasons = body.reasons || reasons;
+      classes = body.customer_classes || classes;
+      uoms = body.uoms || uoms;
+      rule = body.rule || "";
+      document.getElementById("rule").textContent = rule;
+      presets.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.name;
+        preset.appendChild(opt);
+      });
+      preset.value = "grocery_dc";
+      applyPreset(presets.find(p => p.id === "grocery_dc"));
+      const examples = await (await fetch("/api/examples")).json();
+      examples.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name.replace(".json", "").replaceAll("-", " ");
+        example.appendChild(opt);
+      });
+      addLine({
+        line_id: "P-101",
+        order_id: "SO-4401",
+        sku: "RICE-10KG",
+        family: "dry_grocery",
+        customer: "Metro Grocers",
+        customer_class: "standard",
+        ordered: 24,
+        picked: 10,
+        face_on_hand: 0,
+        reserve_qty: 20,
+        reason: "empty_face",
+        cutoff_at: "2026-12-21T16:00",
+        picked_at: "2026-12-21T13:40",
+        disposition: "open",
+        uom: "each",
+        pack: 1,
+      });
+    }
+
+    preset.addEventListener("change", () => {
+      const p = presets.find(item => item.id === preset.value);
+      if (p) applyPreset(p);
+    });
+    document.getElementById("addLine").onclick = () => addLine();
+    example.addEventListener("change", async () => {
+      if (!example.value) return;
+      const data = await (await fetch("/api/examples/" + example.value)).json();
+      fillTicket(data);
+    });
+
+    document.getElementById("run").onclick = async () => {
+      error.textContent = "";
+      const res = await fetch("/api/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload()),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        error.textContent = data.error || "Plan failed";
+        document.getElementById("log").textContent = "";
+        ["statFill","statSlots","statRisk","statStamp"].forEach(id => {
+          const el = document.getElementById(id);
+          el.className = "stat";
+          el.querySelector("b").textContent = "—";
+        });
+        const canvas = document.getElementById("view");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+      renderStats(data);
+      draw(data);
+      renderLog(data);
+    };
+
+    function renderStats(data) {
+      const set = (id, value, cls) => {
+        const el = document.getElementById(id);
+        el.className = "stat " + (cls || "");
+        el.querySelector("b").textContent = value;
+      };
+      set("statFill", `${data.fill} / ${data.count}`, data.count ? "warn" : "good");
+      set("statSlots", `${data.slots_used} / ${data.desk.replen_slots}`, data.queued && data.queued.length ? "warn" : "good");
+      set("statRisk", `${data.drop} / ${data.escalate}`, (data.drop || data.escalate) ? "bad" : "good");
+      const ok = data.status === "clear" || data.status === "fill" || data.status === "filled";
+      const stamp = ok ? "OK" : data.status.toUpperCase();
+      const stampCls = ok ? "good" : (data.status === "wait" || data.status === "sub") ? "warn" : "bad";
+      set("statStamp", stamp, stampCls);
+    }
+
+    function renderLog(data) {
+      const log = document.getElementById("log");
+      const rows = (data.lines || []).map(line => {
+        const miss = (line.missing || []).join(",") || "—";
+        return `<div class="${line.status}">${line.line_id}  ${line.sku}  ord ${line.ordered_units}  pick ${line.picked_units}  short ${line.short_units}  ${line.remaining_min}m  ${line.status}  ${line.action}  miss ${miss}</div>`;
+      }).join("");
+      const replen = (data.replen_order || []).length
+        ? `<div class="fill">Replen first: ${(data.replen_order || []).join(" → ")}</div>`
+        : `<div class="fill">No lines ready to replen-and-finish</div>`;
+      const queued = (data.queued || []).length
+        ? `<div class="wait">Queued walkers: ${data.queued.join(", ")}</div>` : "";
+      const waits = (data.waits || []).length
+        ? `<div class="wait">Wait replen: ${data.waits.join(", ")}</div>` : "";
+      const subs = (data.substitutes || []).length
+        ? `<div class="sub">Substitute: ${data.substitutes.join(", ")}</div>` : "";
+      const splits = (data.splits || []).length
+        ? `<div class="split">Split: ${data.splits.join(", ")}</div>` : "";
+      const counts = (data.counts || []).length
+        ? `<div class="count">Freeze / count: ${data.counts.join(", ")}</div>` : "";
+      const drops = (data.drops || []).length
+        ? `<div class="drop">Short-ship: ${data.drops.join(", ")}</div>` : "";
+      const escs = (data.escalations || []).length
+        ? `<div class="escalate">Escalate: ${data.escalations.join(", ")}</div>` : "";
+      log.innerHTML = rows + replen + queued + waits + subs + splits + counts + drops + escs;
+    }
+
+    function colorFor(status) {
+      if (status === "clear" || status === "fill" || status === "filled") return "#52b788";
+      if (status === "sub" || status === "wait") return "#e9c46a";
+      if (status === "split") return "#f4a261";
+      if (status === "count") return "#f77f00";
+      if (status === "drop" || status === "escalate" || status === "dropped") return "#e11383";
+      return "#6c757d";
+    }
+
+    function parseStamp(stamp) {
+      const text = String(stamp || "").replace(" ", "T");
+      const t = Date.parse(text);
+      return Number.isFinite(t) ? t / 60000 : 0;
+    }
+
+    function draw(data) {
+      const canvas = document.getElementById("view");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const board = data.lines || [];
+      if (!board.length) {
+        ctx.fillStyle = "#f3e3b3";
+        ctx.font = "12px ui-monospace, monospace";
+        ctx.fillText("No lines to plot.", 32, 48);
+        return;
+      }
+      const asOf = data.desk && data.desk.as_of;
+      const times = [];
+      board.forEach(line => {
+        times.push(parseStamp(line.picked_at), parseStamp(line.cutoff_at));
+        if (line.closed_at) times.push(parseStamp(line.closed_at));
+      });
+      if (asOf) times.push(parseStamp(asOf));
+      const x0 = Math.min(...times);
+      const x1 = Math.max(...times, x0 + 1);
+      const pad = 18;
+      const plotX = 96;
+      const plotW = canvas.width - plotX - pad;
+      const rowH = Math.min(56, (canvas.height - 48) / board.length);
+      board.forEach((line, i) => {
+        drawRow(ctx, plotX, pad + i * rowH, plotW, rowH - 8, line, x0, x1);
+      });
+      if (asOf) {
+        const xAt = (stamp) => plotX + ((parseStamp(stamp) - x0) / Math.max(1, x1 - x0)) * plotW;
+        const ax = xAt(asOf);
+        ctx.strokeStyle = "#e11383";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(ax, pad);
+        ctx.lineTo(ax, canvas.height - 24);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#e11383";
+        ctx.font = "11px ui-monospace, monospace";
+        ctx.fillText(`as-of ${asOf}`, Math.min(ax + 6, canvas.width - 140), canvas.height - 12);
+      }
+    }
+
+    function drawRow(ctx, x, y, w, h, line, x0, x1) {
+      ctx.fillStyle = "#f3e3b3";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillText(line.line_id, 12, y + 16);
+      const plotY = y + 6;
+      const plotH = h - 10;
+      ctx.fillStyle = "#1a1208";
+      ctx.fillRect(x, plotY, w, plotH);
+      ctx.strokeStyle = "#e11383";
+      ctx.strokeRect(x, plotY, w, plotH);
+      const span = Math.max(1, x1 - x0);
+      const xAt = (stamp) => x + ((parseStamp(stamp) - x0) / span) * w;
+      const start = xAt(line.picked_at);
+      const end = xAt(line.closed_at || line.cutoff_at);
+      ctx.fillStyle = colorFor(line.status);
+      ctx.globalAlpha = 0.9;
+      ctx.fillRect(start, plotY + 6, Math.max(3, end - start), plotH - 12);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#1a1208";
+      ctx.font = "10px ui-monospace, monospace";
+      if (end - start > 86) {
+        ctx.fillText(`${line.sku}  short ${line.short_units}  ${line.action}`, start + 6, plotY + plotH - 10);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

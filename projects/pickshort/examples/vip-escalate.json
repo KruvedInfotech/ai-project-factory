@@ -1,0 +1,24 @@
+{
+  "desk": {
+    "id": "WAVE-A",
+    "preset": "grocery_dc",
+    "as_of": "2026-12-21T14:00"
+  },
+  "lines": [
+    {
+      "line_id": "P-107",
+      "order_id": "SO-4407",
+      "sku": "COFFEE-1KG",
+      "family": "dry_grocery",
+      "customer": "Hotel North",
+      "customer_class": "sla",
+      "ordered": 18,
+      "picked": 0,
+      "face_on_hand": 0,
+      "reserve_qty": 0,
+      "reason": "empty_face",
+      "cutoff_at": "2026-12-21T16:00",
+      "picked_at": "2026-12-21T13:10"
+    }
+  ]
+}

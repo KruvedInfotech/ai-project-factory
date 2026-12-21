@@ -1,0 +1,110 @@
+{
+  "desk": {
+    "id": "WAVE-A",
+    "preset": "grocery_dc",
+    "as_of": "2026-12-21T14:00",
+    "replen_slots": 2
+  },
+  "lines": [
+    {
+      "line_id": "L-CLEAR",
+      "order_id": "SO-4601",
+      "sku": "RICE-10KG",
+      "family": "dry_grocery",
+      "customer": "Metro Grocers",
+      "ordered": 8,
+      "picked": 8,
+      "face_on_hand": 0,
+      "reason": "empty_face",
+      "cutoff_at": "2026-12-21T16:00",
+      "picked_at": "2026-12-21T13:00"
+    },
+    {
+      "line_id": "L-FILL",
+      "order_id": "SO-4602",
+      "sku": "SUGAR-50",
+      "family": "dry_grocery",
+      "customer": "Metro Grocers",
+      "ordered": 20,
+      "picked": 4,
+      "face_on_hand": 0,
+      "reserve_qty": 20,
+      "walkers": 1,
+      "reason": "empty_face",
+      "cutoff_at": "2026-12-21T15:30",
+      "picked_at": "2026-12-21T13:10"
+    },
+    {
+      "line_id": "L-COUNT",
+      "order_id": "SO-4603",
+      "sku": "OIL-5L",
+      "family": "dry_grocery",
+      "customer": "Metro Grocers",
+      "ordered": 6,
+      "picked": 0,
+      "face_on_hand": 6,
+      "reserve_qty": 12,
+      "reason": "empty_face",
+      "cutoff_at": "2026-12-21T16:00",
+      "picked_at": "2026-12-21T13:20"
+    },
+    {
+      "line_id": "L-SPLIT",
+      "order_id": "SO-4604",
+      "sku": "SALT-25",
+      "family": "dry_grocery",
+      "customer": "Corner Mart",
+      "ordered": 10,
+      "picked": 3,
+      "face_on_hand": 0,
+      "reserve_qty": 0,
+      "reason": "empty_face",
+      "cutoff_at": "2026-12-21T16:00",
+      "picked_at": "2026-12-21T13:25"
+    },
+    {
+      "line_id": "L-WAIT",
+      "order_id": "SO-4605",
+      "sku": "BEAN-CASE",
+      "family": "dry_grocery",
+      "customer": "Metro Grocers",
+      "ordered": 12,
+      "picked": 0,
+      "face_on_hand": 0,
+      "reserve_qty": 12,
+      "walkers": 2,
+      "reason": "empty_face",
+      "cutoff_at": "2026-12-21T16:30",
+      "picked_at": "2026-12-21T13:30"
+    },
+    {
+      "line_id": "L-DROP",
+      "order_id": "SO-4606",
+      "sku": "TEA-100",
+      "family": "dry_grocery",
+      "customer": "Corner Mart",
+      "ordered": 5,
+      "picked": 0,
+      "face_on_hand": 0,
+      "reserve_qty": 0,
+      "reason": "empty_face",
+      "cutoff_at": "2026-12-21T16:00",
+      "picked_at": "2026-12-21T13:35"
+    },
+    {
+      "line_id": "L-OUT",
+      "order_id": "SO-4599",
+      "sku": "COFFEE-1KG",
+      "family": "dry_grocery",
+      "customer": "Metro Grocers",
+      "ordered": 4,
+      "picked": 4,
+      "face_on_hand": 0,
+      "reason": "empty_face",
+      "disposition": "filled",
+      "cutoff_at": "2026-12-21T15:00",
+      "picked_at": "2026-12-21T12:00",
+      "closed_at": "2026-12-21T13:00"
+    }
+  ]
+}

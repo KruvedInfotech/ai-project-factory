@@ -56,3 +56,25 @@ PYTHONPATH=src python3 -m loadfit serve --host 127.0.0.1 --port 8765
 ```
 
 Open `http://127.0.0.1:8765`, then **Pack load**. Full detail is in the [LoadFit README](projects/loadfit/README.md).
+
+### PickShort — short-pick exception desk
+
+| | |
+| --- | --- |
+| **Date** | 2026-12-21 |
+| **Intended repo** | `https://github.com/KruvedInfotech/pickshort` (create this repo, then publish from the staged folder) |
+| **Staged source** | [`projects/pickshort`](projects/pickshort/) |
+| **What it is** | Wave-side short-pick desk. Replen-and-fill, substitute, split, freeze-count, drop, or escalate, plus cutoff clock and FIFO replen walkers. |
+
+**How it works (short):** short units are ordered minus picked. An empty face that still shows system on-hand freezes for cycle count. Reserve that covers the short is FILL. An inbound ETA inside the wait window, and outside the watch window, is WAIT. Allowed substitutes cover a short. Partial picks split. Past cutoff never fills from reserve — standard lines drop, VIP / hot SKUs / GDP escalate. FIFO walkers fill the desk; overflow waits.
+
+**How to run (from the staged folder):**
+
+```bash
+cd projects/pickshort
+PYTHONPATH=src python3 -m pickshort presets
+PYTHONPATH=src python3 -m pickshort plan examples/grocery-fill.json
+PYTHONPATH=src python3 -m pickshort serve --host 127.0.0.1 --port 8810
+```
+
+Open `http://127.0.0.1:8810`, then **Run plan**. Full detail is in the [PickShort README](projects/pickshort/README.md).

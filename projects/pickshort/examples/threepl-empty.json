@@ -1,0 +1,23 @@
+{
+  "desk": {
+    "id": "WAVE-3",
+    "preset": "threepl",
+    "as_of": "2026-12-21T14:00"
+  },
+  "lines": [
+    {
+      "line_id": "P-401",
+      "order_id": "3PL-77",
+      "sku": "TOTE-A",
+      "family": "parcel",
+      "customer": "BrandCo",
+      "ordered": 8,
+      "picked": 0,
+      "face_on_hand": 8,
+      "reserve_qty": 16,
+      "reason": "empty_face",
+      "cutoff_at": "2026-12-21T17:00",
+      "picked_at": "2026-12-21T13:40"
+    }
+  ]
+}

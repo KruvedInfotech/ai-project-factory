@@ -1,0 +1,23 @@
+{
+  "desk": {
+    "id": "WAVE-A",
+    "preset": "grocery_dc",
+    "as_of": "2026-12-21T14:00"
+  },
+  "lines": [
+    {
+      "line_id": "P-102",
+      "order_id": "SO-4402",
+      "sku": "FLOUR-25",
+      "family": "dry_grocery",
+      "customer": "Metro Grocers",
+      "ordered": 10,
+      "picked": 6,
+      "face_on_hand": 0,
+      "reserve_qty": 0,
+      "reason": "empty_face",
+      "cutoff_at": "2026-12-21T16:00",
+      "picked_at": "2026-12-21T13:30"
+    }
+  ]
+}

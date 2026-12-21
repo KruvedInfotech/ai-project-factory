@@ -1,0 +1,24 @@
+{
+  "desk": {
+    "id": "WAVE-A",
+    "preset": "grocery_dc",
+    "as_of": "2026-12-21T14:00",
+    "hot_skus": ["BAN-CS"]
+  },
+  "lines": [
+    {
+      "line_id": "P-109",
+      "order_id": "SO-4409",
+      "sku": "BAN-CS",
+      "family": "produce",
+      "customer": "Corner Mart",
+      "ordered": 30,
+      "picked": 0,
+      "face_on_hand": 0,
+      "reserve_qty": 0,
+      "reason": "empty_face",
+      "cutoff_at": "2026-12-21T16:00",
+      "picked_at": "2026-12-21T13:15"
+    }
+  ]
+}

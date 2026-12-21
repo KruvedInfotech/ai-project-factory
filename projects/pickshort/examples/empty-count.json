@@ -1,0 +1,23 @@
+{
+  "desk": {
+    "id": "WAVE-A",
+    "preset": "grocery_dc",
+    "as_of": "2026-12-21T14:00"
+  },
+  "lines": [
+    {
+      "line_id": "P-103",
+      "order_id": "SO-4403",
+      "sku": "OIL-5L",
+      "family": "dry_grocery",
+      "customer": "Metro Grocers",
+      "ordered": 8,
+      "picked": 0,
+      "face_on_hand": 12,
+      "reserve_qty": 20,
+      "reason": "empty_face",
+      "cutoff_at": "2026-12-21T16:00",
+      "picked_at": "2026-12-21T13:45"
+    }
+  ]
+}
