@@ -1,0 +1,32 @@
+{
+  "desk": {
+    "id": "WRAP-EX",
+    "preset": "export_box",
+    "as_of": "2026-12-23T10:00"
+  },
+  "pallets": [
+    {
+      "pallet_id": "EX-HAND",
+      "sku": "TEA-EXPORT",
+      "family": "cases",
+      "customer": "Metro Grocers",
+      "customer_class": "standard",
+      "dest": "export",
+      "height_mm": 1400,
+      "weight_kg": 600,
+      "film_micron": 23,
+      "wraps": 6,
+      "overlap_pct": 50,
+      "pretension_pct": 50,
+      "top_wraps": 3,
+      "bottom_wraps": 3,
+      "lock_to_pallet": true,
+      "top_sheet": true,
+      "corner_boards": true,
+      "tears": 0,
+      "holes": 0,
+      "method": "hand",
+      "wrapped_at": "2026-12-23T09:20"
+    }
+  ]
+}

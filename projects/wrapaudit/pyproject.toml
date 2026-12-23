@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wrapaudit"
+version = "0.1.0"
+description = "Pallet stretch-wrap integrity desk: containment score, rewrap, hold, quarantine, or escalate."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Kruved Infotech" }]
+keywords = ["logistics", "warehouse", "stretch-wrap", "pallet", "containment"]
+dependencies = []
+
+[project.scripts]
+wrapaudit = "wrapaudit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+wrapaudit = ["static/*"]

@@ -56,3 +56,25 @@ PYTHONPATH=src python3 -m loadfit serve --host 127.0.0.1 --port 8765
 ```
 
 Open `http://127.0.0.1:8765`, then **Pack load**. Full detail is in the [LoadFit README](projects/loadfit/README.md).
+
+### WrapAudit — pallet stretch-wrap integrity desk
+
+| | |
+| --- | --- |
+| **Date** | 2026-12-23 |
+| **Intended repo** | `https://github.com/KruvedInfotech/wrapaudit` (create this repo, then publish from the staged folder) |
+| **Staged source** | [`projects/wrapaudit`](projects/wrapaudit/) |
+| **What it is** | Dock-side stretch-wrap desk. Containment score, rewrap, hold a kit, quarantine, or escalate, plus FIFO wrap stations. |
+
+**How it works (short):** containment is film × wraps × overlap × pretension (hand wrap is 0.75; tears and holes cut effective wraps). Holes, over-height, and dangerously thin film reject. Short wraps or a score under required rewrap. Missing lock / top sheet / corner boards hold. Export, yard, and cold destinations need a sheet even on a dry lane. VIP / hot SKUs / export escalate a reject. FIFO stations fill the desk; overflow waits.
+
+**How to run (from the staged folder):**
+
+```bash
+cd projects/wrapaudit
+PYTHONPATH=src python3 -m wrapaudit presets
+PYTHONPATH=src python3 -m wrapaudit plan examples/dry-ok.json
+PYTHONPATH=src python3 -m wrapaudit serve --host 127.0.0.1 --port 8811
+```
+
+Open `http://127.0.0.1:8811`, then **Run plan**. Full detail is in the [WrapAudit README](projects/wrapaudit/README.md).

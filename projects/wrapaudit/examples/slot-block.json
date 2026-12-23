@@ -1,0 +1,58 @@
+{
+  "desk": {
+    "id": "WRAP-A",
+    "preset": "dry_dc",
+    "as_of": "2026-12-23T10:00",
+    "wrap_stations": 2
+  },
+  "pallets": [
+    {
+      "pallet_id": "PAL-EARLY",
+      "sku": "SUGAR-50",
+      "family": "cases",
+      "customer": "Metro Grocers",
+      "customer_class": "standard",
+      "dest": "dc",
+      "height_mm": 1440,
+      "weight_kg": 500,
+      "film_micron": 20,
+      "wraps": 2,
+      "overlap_pct": 40,
+      "pretension_pct": 40,
+      "top_wraps": 2,
+      "bottom_wraps": 2,
+      "lock_to_pallet": true,
+      "top_sheet": false,
+      "corner_boards": false,
+      "tears": 0,
+      "holes": 0,
+      "method": "machine",
+      "wrapped_at": "2026-12-23T08:00",
+      "stations": 2
+    },
+    {
+      "pallet_id": "PAL-LATE",
+      "sku": "FLOUR-10",
+      "family": "cases",
+      "customer": "Metro Grocers",
+      "customer_class": "standard",
+      "dest": "dc",
+      "height_mm": 1440,
+      "weight_kg": 500,
+      "film_micron": 20,
+      "wraps": 2,
+      "overlap_pct": 40,
+      "pretension_pct": 40,
+      "top_wraps": 2,
+      "bottom_wraps": 2,
+      "lock_to_pallet": true,
+      "top_sheet": false,
+      "corner_boards": false,
+      "tears": 0,
+      "holes": 0,
+      "method": "machine",
+      "wrapped_at": "2026-12-23T08:30",
+      "stations": 1
+    }
+  ]
+}
