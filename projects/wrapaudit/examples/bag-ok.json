@@ -1,0 +1,32 @@
+{
+  "desk": {
+    "id": "WRAP-BG",
+    "preset": "bag_mill",
+    "as_of": "2026-12-23T10:00"
+  },
+  "pallets": [
+    {
+      "pallet_id": "BG-01",
+      "sku": "RICE-BAG25",
+      "family": "bags",
+      "customer": "Metro Grocers",
+      "customer_class": "standard",
+      "dest": "dc",
+      "height_mm": 1400,
+      "weight_kg": 700,
+      "film_micron": 25,
+      "wraps": 8,
+      "overlap_pct": 55,
+      "pretension_pct": 55,
+      "top_wraps": 3,
+      "bottom_wraps": 4,
+      "lock_to_pallet": true,
+      "top_sheet": false,
+      "corner_boards": false,
+      "tears": 0,
+      "holes": 0,
+      "method": "machine",
+      "wrapped_at": "2026-12-23T09:20"
+    }
+  ]
+}

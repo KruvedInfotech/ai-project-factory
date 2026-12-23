@@ -1,0 +1,32 @@
+{
+  "desk": {
+    "id": "WRAP-A",
+    "preset": "dry_dc",
+    "as_of": "2026-12-23T10:00"
+  },
+  "pallets": [
+    {
+      "pallet_id": "PAL-THIN",
+      "sku": "RICE-10KG",
+      "family": "cases",
+      "customer": "Metro Grocers",
+      "customer_class": "standard",
+      "dest": "dc",
+      "height_mm": 1440,
+      "weight_kg": 500,
+      "film_micron": 17,
+      "wraps": 8,
+      "overlap_pct": 50,
+      "pretension_pct": 50,
+      "top_wraps": 2,
+      "bottom_wraps": 2,
+      "lock_to_pallet": true,
+      "top_sheet": false,
+      "corner_boards": false,
+      "tears": 0,
+      "holes": 0,
+      "method": "machine",
+      "wrapped_at": "2026-12-23T09:20"
+    }
+  ]
+}
