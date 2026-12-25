@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StrapCheck — banding desk</title>
+  <style>
+    :root {
+      --ink: #2a1a0a;
+      --paper: #efe4c8;
+      --board: #f7ecd4;
+      --tape: #c45c12;
+      --ok: #2f6b3a;
+      --watch: #c46b12;
+      --line: rgba(42, 26, 10, 0.16);
+      --carbon: #2a1a0a;
+      --strap: #8a5a18;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        repeating-linear-gradient(
+          0deg,
+          #8a5a18 0 7px,
+          #6f4812 7px 9px,
+          transparent 9px 22px
+        ),
+        #d9c89a;
+    }
+    header, main section { background: var(--paper); }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      padding: 28px 32px 18px;
+      border-bottom: 6px solid var(--strap);
+    }
+    header h1 {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-size: 28px;
+      margin: 0;
+    }
+    header p { margin: 6px 0 0; max-width: 68ch; }
+    .stamp {
+      border: 3px solid var(--tape);
+      color: var(--tape);
+      padding: 8px 12px;
+      font-family: ui-monospace, monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 12px;
+      transform: rotate(-2deg);
+      background: #fff8;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 760px) minmax(0, 1fr);
+      gap: 0;
+      padding: 0 0 48px;
+      background: var(--paper);
+    }
+    section {
+      padding: 16px 32px;
+      min-width: 0;
+      border-right: 1px solid var(--line);
+    }
+    section + section { border-right: 0; }
+    h2 {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin: 0 0 12px;
+    }
+    label { display: block; font-size: 13px; margin: 10px 0 4px; }
+    select, input, button { font: inherit; color: inherit; }
+    select, input[type="text"], input[type="number"], input[type="datetime-local"] {
+      width: 100%;
+      border: 1px solid var(--ink);
+      background: var(--board);
+      padding: 8px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .table-wrap { overflow-x: auto; max-width: 100%; }
+    table { width: 100%; min-width: 1480px; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 5px 3px; text-align: left; }
+    td input, td select { width: 100%; padding: 4px; min-width: 48px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button {
+      border: 2px solid var(--ink);
+      background: var(--strap);
+      color: #fff;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.ghost { background: transparent; color: var(--ink); }
+    button:hover { filter: brightness(1.05); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      padding: 10px;
+      background: var(--board);
+    }
+    .stat b { display: block; font-size: 22px; font-family: ui-monospace, monospace; }
+    .stat.bad b { color: var(--tape); }
+    .stat.warn b { color: var(--watch); }
+    .stat.good b { color: var(--ok); }
+    .gantt-wrap { overflow-x: auto; max-width: 100%; }
+    canvas {
+      display: block;
+      width: max(100%, 720px);
+      height: auto;
+      aspect-ratio: 1100 / 560;
+      border: 1px solid var(--ink);
+      background: var(--carbon);
+    }
+    .log { margin-top: 12px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .log .pass, .log .strapped { color: var(--ok); }
+    .log .hold, .log .wait { color: var(--watch); }
+    .log .restrap, .log .reject, .log .escalate,
+    .log .rejected, .log .held { color: var(--tape); }
+    .error { color: var(--tape); min-height: 1.2em; margin: 8px 0 0; }
+    @media (max-width: 960px) {
+      main { grid-template-columns: minmax(0, 1fr); }
+      header, section { padding: 20px 16px; }
+      header { flex-direction: column; align-items: start; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .row { grid-template-columns: 1fr; }
+      table { min-width: 960px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>StrapCheck</h1>
+      <p>Pallet banding / strapping integrity. Tension score, restrap, hold a kit, quarantine, or escalate. Not a WMS.</p>
+    </div>
+    <div class="stamp">Strap ticket · not a WMS</div>
+  </header>
+  <main>
+    <section>
+      <h2>Desk</h2>
+      <label for="preset">Preset</label>
+      <select id="preset"></select>
+      <div class="row">
+        <div>
+          <label for="deskId">Lane id</label>
+          <input id="deskId" type="text" value="STRAP-A" />
+        </div>
+        <div>
+          <label for="example">Load example</label>
+          <select id="example">
+            <option value="">Choose…</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="asOf">As-of</label>
+          <input id="asOf" type="datetime-local" value="2026-12-25T10:00" />
+        </div>
+        <div>
+          <p id="policy" style="font-size:12px; opacity:0.8; margin: 28px 0 0"></p>
+        </div>
+      </div>
+      <p id="rule" style="font-size:12px; opacity:0.8"></p>
+
+      <h2>Pallets</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pallet</th>
+              <th>SKU</th>
+              <th>Family</th>
+              <th>Customer</th>
+              <th>Class</th>
+              <th>Dest</th>
+              <th>H mm</th>
+              <th>Kg</th>
+              <th>Mat</th>
+              <th>Width</th>
+              <th>Vert</th>
+              <th>Horiz</th>
+              <th>N</th>
+              <th>Seal</th>
+              <th>Edges</th>
+              <th>Broken</th>
+              <th>Cut</th>
+              <th>Method</th>
+              <th>Stn</th>
+              <th>Hot</th>
+              <th>Strapped</th>
+              <th>Disp.</th>
+              <th>Closed</th>
+            </tr>
+          </thead>
+          <tbody id="pallets"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button type="button" id="addPallet" class="ghost">Add pallet</button>
+        <button type="button" id="run">Run plan</button>
+      </div>
+      <p class="error" id="error"></p>
+    </section>
+    <section>
+      <h2>Board</h2>
+      <div class="stats">
+        <div class="stat" id="statPass"><span>Pass / restrap</span><b>—</b></div>
+        <div class="stat" id="statSlots"><span>Stations used</span><b>—</b></div>
+        <div class="stat" id="statRisk"><span>Reject / escalate</span><b>—</b></div>
+        <div class="stat" id="statStamp"><span>Stamp</span><b>—</b></div>
+      </div>
+      <div class="gantt-wrap">
+        <canvas id="view" width="1100" height="560"></canvas>
+      </div>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+  <script>
+    const pallets = document.getElementById("pallets");
+    const preset = document.getElementById("preset");
+    const example = document.getElementById("example");
+    const error = document.getElementById("error");
+    let presets = [];
+    let families = ["cases", "lumber", "brick", "coil", "bags", "mixed"];
+    let dispositions = ["open", "strapped", "rejected", "held"];
+    let destinations = ["store", "dc", "export", "yard", "mill"];
+    let classes = ["standard", "priority", "sla"];
+    let methods = ["machine", "hand"];
+    let materials = ["pet", "pp", "steel"];
+    let seals = ["friction", "metal", "buckle", "notch"];
+    let rule = "";
+    let deskExtra = {};
+
+    function toLocal(value) {
+      if (!value) return "";
+      return String(value).replace(" ", "T").slice(0, 16);
+    }
+
+    function yn(value, fallback) {
+      if (value === true || value === "true" || value === "1") return "yes";
+      if (value === false || value === "false" || value === "0") return "no";
+      return fallback;
+    }
+
+    function addPallet(row = {}) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><input data-k="pallet_id" value="${row.pallet_id || ""}" /></td>
+        <td><input data-k="sku" value="${row.sku || ""}" /></td>
+        <td>
+          <select data-k="family">
+            ${families.map(d => `<option value="${d}"${(row.family || "cases") === d ? " selected" : ""}>${d}</option>`).join("")}
+          </select>
+        </td>
+        <td><input data-k="customer" value="${row.customer || ""}" /></td>
+        <td>
+          <select data-k="customer_class">
+            ${classes.map(d => `<option value="${d}"${(row.customer_class || "standard") === d ? " selected" : ""}>${d}</option>`).join("")}
+          </select>
+        </td>
+        <td>
+          <select data-k="dest">
+            ${destinations.map(d => `<option value="${d}"${(row.dest || "dc") === d ? " selected" : ""}>${d}</option>`).join("")}
+          </select>
+        </td>
+        <td><input data-k="height_mm" type="number" min="1" value="${row.height_mm ?? 1440}" /></td>
+        <td><input data-k="weight_kg" type="number" min="0" step="0.1" value="${row.weight_kg ?? 500}" /></td>
+        <td>
+          <select data-k="material">
+            ${materials.map(d => `<option value="${d}"${(row.material || "pet") === d ? " selected" : ""}>${d}</option>`).join("")}
+          </select>
+        </td>
+        <td><input data-k="width_mm" type="number" min="1" value="${row.width_mm ?? 16}" /></td>
+        <td><input data-k="vertical" type="number" min="0" value="${row.vertical ?? 2}" /></td>
+        <td><input data-k="horizontal" type="number" min="0" value="${row.horizontal ?? 0}" /></td>
+        <td><input data-k="tension_n" type="number" min="0" value="${row.tension_n ?? 2000}" /></td>
+        <td>
+          <select data-k="seal">
+            ${seals.map(d => `<option value="${d}"${(row.seal || "friction") === d ? " selected" : ""}>${d}</option>`).join("")}
+          </select>
+        </td>
+        <td>
+          <select data-k="edge_protectors">
+            <option value="false"${yn(row.edge_protectors, "no") === "no" ? " selected" : ""}>no</option>
+            <option value="true"${yn(row.edge_protectors, "no") === "yes" ? " selected" : ""}>yes</option>
+          </select>
+        </td>
+        <td><input data-k="broken" type="number" min="0" value="${row.broken ?? 0}" /></td>
+        <td><input data-k="cut" type="number" min="0" value="${row.cut ?? 0}" /></td>
+        <td>
+          <select data-k="method">
+            ${methods.map(d => `<option value="${d}"${(row.method || "machine") === d ? " selected" : ""}>${d}</option>`).join("")}
+          </select>
+        </td>
+        <td><input data-k="stations" type="number" min="1" value="${row.stations ?? 1}" /></td>
+        <td>
+          <select data-k="hot_sku">
+            <option value="false"${yn(row.hot_sku, "no") === "no" ? " selected" : ""}>no</option>
+            <option value="true"${yn(row.hot_sku, "no") === "yes" ? " selected" : ""}>yes</option>
+          </select>
+        </td>
+        <td><input data-k="strapped_at" type="datetime-local" value="${toLocal(row.strapped_at)}" /></td>
+        <td>
+          <select data-k="disposition">
+            ${dispositions.map(d => `<option value="${d}"${(row.disposition || "open") === d ? " selected" : ""}>${d}</option>`).join("")}
+          </select>
+        </td>
+        <td><input data-k="closed_at" type="datetime-local" value="${toLocal(row.closed_at)}" /></td>
+      `;
+      pallets.appendChild(tr);
+    }
+
+    function readTable(tbody) {
+      return [...tbody.querySelectorAll("tr")].map(tr => {
+        const row = {};
+        tr.querySelectorAll("[data-k]").forEach(el => {
+          row[el.getAttribute("data-k")] = el.value.trim();
+        });
+        return row;
+      });
+    }
+
+    function applyPreset(p) {
+      const crush = p.crush_max_tension_n == null ? "no crush cap" : `crush ${p.crush_max_tension_n} N`;
+      document.getElementById("policy").textContent =
+        `${p.name} · ${p.min_width_mm}mm · ${p.min_vertical}+ vert · ${p.min_horizontal}+ girth · ` +
+        `${p.min_tension_n} N · ${p.strap_stations} stations · ${p.allow_hand ? "hand-ok" : "machine-only"} · ` +
+        `${p.edge_protectors ? "edges" : "no-edges"} · ${p.steel_only ? "steel-only" : "any-band"} · ${crush}`;
+    }
+
+    function payload() {
+      const desk = {
+        id: document.getElementById("deskId").value.trim() || "STRAP-A",
+        preset: preset.value,
+        as_of: document.getElementById("asOf").value || null,
+        ...deskExtra,
+      };
+      return {
+        desk,
+        pallets: readTable(pallets).filter(r => r.pallet_id && r.strapped_at).map(r => {
+          const row = {
+            pallet_id: r.pallet_id,
+            sku: r.sku,
+            family: r.family,
+            customer: r.customer,
+            customer_class: r.customer_class || "standard",
+            dest: r.dest || "dc",
+            height_mm: Number(r.height_mm || 0),
+            weight_kg: Number(r.weight_kg || 0),
+            material: r.material || "pet",
+            width_mm: Number(r.width_mm || 0),
+            vertical: Number(r.vertical || 0),
+            horizontal: Number(r.horizontal || 0),
+            tension_n: Number(r.tension_n || 0),
+            seal: r.seal || "friction",
+            edge_protectors: r.edge_protectors === "true",
+            broken: Number(r.broken || 0),
+            cut: Number(r.cut || 0),
+            method: r.method || "machine",
+            stations: Number(r.stations || 1),
+            hot_sku: r.hot_sku === "true",
+            strapped_at: r.strapped_at,
+            disposition: r.disposition || "open",
+          };
+          if (r.closed_at) row.closed_at = r.closed_at;
+          return row;
+        }),
+      };
+    }
+
+    function fillTicket(data) {
+      deskExtra = {};
+      if (data.desk?.preset) preset.value = data.desk.preset;
+      const chosen = presets.find(p => p.id === preset.value);
+      if (chosen) applyPreset(chosen);
+      if (data.desk?.id) document.getElementById("deskId").value = data.desk.id;
+      if (data.desk?.as_of) document.getElementById("asOf").value = toLocal(data.desk.as_of);
+      if (data.desk?.strap_stations != null && data.desk.strap_stations !== "") {
+        deskExtra.strap_stations = Number(data.desk.strap_stations);
+      }
+      if (Array.isArray(data.desk?.hot_skus) && data.desk.hot_skus.length) {
+        deskExtra.hot_skus = data.desk.hot_skus;
+      }
+      pallets.innerHTML = "";
+      (data.pallets || data.loads || []).forEach(addPallet);
+    }
+
+    async function boot() {
+      const body = await (await fetch("/api/presets")).json();
+      presets = body.lanes;
+      families = (body.families || []).map(f => f.id);
+      dispositions = body.dispositions || dispositions;
+      destinations = body.destinations || destinations;
+      classes = body.customer_classes || classes;
+      methods = body.methods || methods;
+      materials = (body.materials || []).map(m => m.id);
+      seals = body.seals || seals;
+      rule = body.rule || "";
+      document.getElementById("rule").textContent = rule;
+      presets.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.name;
+        preset.appendChild(opt);
+      });
+      preset.value = "dry_dc";
+      applyPreset(presets.find(p => p.id === "dry_dc"));
+      const examples = await (await fetch("/api/examples")).json();
+      examples.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name.replace(".json", "").replaceAll("-", " ");
+        example.appendChild(opt);
+      });
+      addPallet({
+        pallet_id: "PAL-01",
+        sku: "RICE-10KG",
+        family: "cases",
+        customer: "Metro Grocers",
+        customer_class: "standard",
+        dest: "dc",
+        height_mm: 1440,
+        weight_kg: 500,
+        material: "pet",
+        width_mm: 16,
+        vertical: 2,
+        horizontal: 0,
+        tension_n: 2000,
+        seal: "friction",
+        edge_protectors: false,
+        broken: 0,
+        cut: 0,
+        method: "machine",
+        strapped_at: "2026-12-25T09:20",
+        disposition: "open",
+      });
+    }
+
+    preset.addEventListener("change", () => {
+      deskExtra = {};
+      const p = presets.find(item => item.id === preset.value);
+      if (p) applyPreset(p);
+    });
+    document.getElementById("addPallet").onclick = () => addPallet();
+    example.addEventListener("change", async () => {
+      if (!example.value) return;
+      const data = await (await fetch("/api/examples/" + example.value)).json();
+      fillTicket(data);
+    });
+
+    document.getElementById("run").onclick = async () => {
+      error.textContent = "";
+      const res = await fetch("/api/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload()),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        error.textContent = data.error || "Plan failed";
+        document.getElementById("log").textContent = "";
+        ["statPass","statSlots","statRisk","statStamp"].forEach(id => {
+          const el = document.getElementById(id);
+          el.className = "stat";
+          el.querySelector("b").textContent = "—";
+        });
+        const canvas = document.getElementById("view");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+      renderStats(data);
+      draw(data);
+      renderLog(data);
+    };
+
+    function renderStats(data) {
+      const set = (id, value, cls) => {
+        const el = document.getElementById(id);
+        el.className = "stat " + (cls || "");
+        el.querySelector("b").textContent = value;
+      };
+      set("statPass", `${data.passed} / ${data.restrap}`, data.restrap ? "warn" : "good");
+      set("statSlots", `${data.slots_used} / ${data.desk.strap_stations}`, data.queued && data.queued.length ? "warn" : "good");
+      set("statRisk", `${data.reject} / ${data.escalate}`, (data.reject || data.escalate) ? "bad" : "good");
+      const ok = data.status === "pass" || data.status === "strapped";
+      const stamp = ok ? "OK" : data.status.toUpperCase();
+      const stampCls = ok ? "good" : (data.status === "hold" || data.status === "wait") ? "warn" : "bad";
+      set("statStamp", stamp, stampCls);
+    }
+
+    function renderLog(data) {
+      const log = document.getElementById("log");
+      const rows = (data.pallets || []).map(pallet => {
+        const miss = (pallet.missing || []).join(",") || "—";
+        return `<div class="${pallet.status}">${pallet.pallet_id}  ${pallet.sku}  ${pallet.material} ${pallet.width_mm}mm  v${pallet.vertical}/h${pallet.horizontal}  ${pallet.tension_n}N  score ${pallet.score}/${pallet.required}  ${pallet.status}  ${pallet.action}  miss ${miss}</div>`;
+      }).join("");
+      const strapFirst = (data.station_order || []).length
+        ? `<div class="pass">Strap first: ${(data.station_order || []).join(" → ")}</div>`
+        : `<div class="pass">No pallets waiting on a strap station</div>`;
+      const queued = (data.queued || []).length
+        ? `<div class="wait">Queued stations: ${data.queued.join(", ")}</div>` : "";
+      const holds = (data.holds || []).length
+        ? `<div class="hold">Hold / kit: ${data.holds.join(", ")}</div>` : "";
+      const restraps = (data.restraps || []).length
+        ? `<div class="restrap">Restrap: ${data.restraps.join(", ")}</div>` : "";
+      const rejects = (data.rejects || []).length
+        ? `<div class="reject">Quarantine: ${data.rejects.join(", ")}</div>` : "";
+      const escs = (data.escalations || []).length
+        ? `<div class="escalate">Escalate: ${data.escalations.join(", ")}</div>` : "";
+      log.innerHTML = rows + strapFirst + queued + holds + restraps + rejects + escs;
+    }
+
+    function colorFor(status) {
+      if (status === "pass" || status === "strapped") return "#52b788";
+      if (status === "hold" || status === "wait") return "#e9c46a";
+      if (status === "restrap") return "#f4a261";
+      if (status === "reject" || status === "escalate" || status === "rejected") return "#c45c12";
+      return "#6c757d";
+    }
+
+    function draw(data) {
+      const canvas = document.getElementById("view");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const board = data.pallets || [];
+      if (!board.length) {
+        ctx.fillStyle = "#efe4c8";
+        ctx.font = "12px ui-monospace, monospace";
+        ctx.fillText("No pallets to plot.", 32, 48);
+        return;
+      }
+      const pad = 16;
+      const rowH = Math.min(78, (canvas.height - 36) / board.length);
+      board.forEach((pallet, i) => {
+        drawPallet(ctx, pad, pad + i * rowH, canvas.width - pad * 2, rowH - 8, pallet);
+      });
+    }
+
+    function drawPallet(ctx, x, y, w, h, pallet) {
+      ctx.fillStyle = "#efe4c8";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillText(pallet.pallet_id, x, y + 12);
+      const boxX = x + 88;
+      const boxW = Math.min(220, w * 0.32);
+      const boxH = h - 8;
+      const boxY = y + 4;
+      ctx.fillStyle = "#3a2814";
+      ctx.fillRect(boxX, boxY, boxW, boxH);
+      ctx.strokeStyle = colorFor(pallet.status);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(boxX, boxY, boxW, boxH);
+      const verts = Math.max(1, Math.min(8, pallet.vertical || 1));
+      ctx.strokeStyle = colorFor(pallet.status);
+      ctx.globalAlpha = 0.7;
+      ctx.lineWidth = pallet.material === "steel" ? 3 : 2;
+      for (let i = 0; i < verts; i++) {
+        const bx = boxX + 10 + (i * (boxW - 20) / Math.max(1, verts - 1 || 1));
+        ctx.beginPath();
+        ctx.moveTo(bx, boxY + 2);
+        ctx.lineTo(bx, boxY + boxH - 2);
+        ctx.stroke();
+      }
+      const girth = Math.min(4, pallet.horizontal || 0);
+      for (let i = 0; i < girth; i++) {
+        const by = boxY + 8 + (i * (boxH - 16) / Math.max(1, girth));
+        ctx.beginPath();
+        ctx.moveTo(boxX + 2, by);
+        ctx.lineTo(boxX + boxW - 2, by);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#efe4c8";
+      ctx.font = "10px ui-monospace, monospace";
+      ctx.fillText(`${pallet.sku}`, boxX + 6, boxY + boxH - 8);
+
+      const meterX = boxX + boxW + 24;
+      const meterW = w - (meterX - x) - 12;
+      const meterY = boxY + 10;
+      const meterH = 16;
+      ctx.fillStyle = "#3a2814";
+      ctx.fillRect(meterX, meterY, meterW, meterH);
+      const cap = Math.max(pallet.required, pallet.score, 1);
+      ctx.fillStyle = colorFor(pallet.status);
+      ctx.fillRect(meterX, meterY, meterW * Math.min(1, pallet.score / cap), meterH);
+      const needX = meterX + meterW * Math.min(1, pallet.required / cap);
+      ctx.strokeStyle = "#c45c12";
+      ctx.beginPath();
+      ctx.moveTo(needX, meterY - 2);
+      ctx.lineTo(needX, meterY + meterH + 2);
+      ctx.stroke();
+      ctx.fillStyle = "#efe4c8";
+      ctx.font = "10px ui-monospace, monospace";
+      ctx.fillText(
+        `score ${pallet.score} / need ${pallet.required}  ${pallet.status}  ${pallet.action}`,
+        meterX,
+        meterY + meterH + 14
+      );
+    }
+
+    boot();
+  </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{
+  "desk": {
+    "id": "STRAP-A",
+    "preset": "dry_dc",
+    "as_of": "2026-12-25T10:00",
+    "strap_stations": 2
+  },
+  "pallets": [
+    {
+      "pallet_id": "PAL-EARLY",
+      "sku": "SUGAR-50",
+      "family": "cases",
+      "customer": "Metro Grocers",
+      "customer_class": "standard",
+      "dest": "dc",
+      "height_mm": 1440,
+      "weight_kg": 500,
+      "material": "pet",
+      "width_mm": 16,
+      "vertical": 1,
+      "horizontal": 0,
+      "tension_n": 2000,
+      "seal": "friction",
+      "edge_protectors": false,
+      "broken": 0,
+      "cut": 0,
+      "method": "machine",
+      "strapped_at": "2026-12-25T08:00",
+      "stations": 2
+    },
+    {
+      "pallet_id": "PAL-LATE",
+      "sku": "FLOUR-10",
+      "family": "cases",
+      "customer": "Metro Grocers",
+      "customer_class": "standard",
+      "dest": "dc",
+      "height_mm": 1440,
+      "weight_kg": 500,
+      "material": "pet",
+      "width_mm": 16,
+      "vertical": 1,
+      "horizontal": 0,
+      "tension_n": 2000,
+      "seal": "friction",
+      "edge_protectors": false,
+      "broken": 0,
+      "cut": 0,
+      "method": "machine",
+      "strapped_at": "2026-12-25T08:30",
+      "stations": 1
+    }
+  ]
+}
