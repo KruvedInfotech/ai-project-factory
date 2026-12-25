@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "strapcheck"
+version = "0.1.0"
+description = "Pallet banding / strapping integrity desk: tension score, restrap, hold a kit, quarantine, or escalate."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Kruved Infotech" }]
+keywords = ["logistics", "warehouse", "strapping", "banding", "pallet"]
+dependencies = []
+
+[project.scripts]
+strapcheck = "strapcheck.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+strapcheck = ["static/*"]

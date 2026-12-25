@@ -1,0 +1,30 @@
+{
+  "desk": {
+    "id": "STRAP-B",
+    "preset": "brick_mill",
+    "as_of": "2026-12-25T10:00"
+  },
+  "pallets": [
+    {
+      "pallet_id": "PAL-CRUSH",
+      "sku": "CLAY-BLK",
+      "family": "brick",
+      "customer": "Mill Works",
+      "customer_class": "standard",
+      "dest": "mill",
+      "height_mm": 1400,
+      "weight_kg": 900,
+      "material": "pet",
+      "width_mm": 16,
+      "vertical": 3,
+      "horizontal": 1,
+      "tension_n": 5000,
+      "seal": "friction",
+      "edge_protectors": true,
+      "broken": 0,
+      "cut": 0,
+      "method": "machine",
+      "strapped_at": "2026-12-25T09:20"
+    }
+  ]
+}

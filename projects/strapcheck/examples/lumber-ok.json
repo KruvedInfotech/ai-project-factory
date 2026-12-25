@@ -1,0 +1,30 @@
+{
+  "desk": {
+    "id": "STRAP-L",
+    "preset": "lumber_yard",
+    "as_of": "2026-12-25T10:00"
+  },
+  "pallets": [
+    {
+      "pallet_id": "PAL-LUM",
+      "sku": "PINE-2X4",
+      "family": "lumber",
+      "customer": "Yard Co",
+      "customer_class": "standard",
+      "dest": "yard",
+      "height_mm": 1200,
+      "weight_kg": 800,
+      "material": "steel",
+      "width_mm": 19,
+      "vertical": 4,
+      "horizontal": 2,
+      "tension_n": 4500,
+      "seal": "metal",
+      "edge_protectors": true,
+      "broken": 0,
+      "cut": 0,
+      "method": "machine",
+      "strapped_at": "2026-12-25T09:20"
+    }
+  ]
+}

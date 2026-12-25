@@ -1,0 +1,30 @@
+{
+  "desk": {
+    "id": "STRAP-X",
+    "preset": "export_box",
+    "as_of": "2026-12-25T10:00"
+  },
+  "pallets": [
+    {
+      "pallet_id": "PAL-HANDX",
+      "sku": "TEA-EXPORT",
+      "family": "cases",
+      "customer": "Metro Grocers",
+      "customer_class": "standard",
+      "dest": "export",
+      "height_mm": 1440,
+      "weight_kg": 500,
+      "material": "pet",
+      "width_mm": 19,
+      "vertical": 4,
+      "horizontal": 2,
+      "tension_n": 2800,
+      "seal": "friction",
+      "edge_protectors": true,
+      "broken": 0,
+      "cut": 0,
+      "method": "hand",
+      "strapped_at": "2026-12-25T09:20"
+    }
+  ]
+}

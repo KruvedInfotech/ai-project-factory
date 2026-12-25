@@ -1,0 +1,30 @@
+{
+  "desk": {
+    "id": "STRAP-C",
+    "preset": "coil_pad",
+    "as_of": "2026-12-25T10:00"
+  },
+  "pallets": [
+    {
+      "pallet_id": "PAL-COIL",
+      "sku": "WIRE-COIL",
+      "family": "coil",
+      "customer": "Mill Works",
+      "customer_class": "standard",
+      "dest": "mill",
+      "height_mm": 1100,
+      "weight_kg": 1200,
+      "material": "steel",
+      "width_mm": 32,
+      "vertical": 2,
+      "horizontal": 2,
+      "tension_n": 6000,
+      "seal": "metal",
+      "edge_protectors": true,
+      "broken": 0,
+      "cut": 0,
+      "method": "machine",
+      "strapped_at": "2026-12-25T09:20"
+    }
+  ]
+}

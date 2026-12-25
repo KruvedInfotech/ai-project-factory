@@ -1,0 +1,30 @@
+{
+  "desk": {
+    "id": "STRAP-A",
+    "preset": "dry_dc",
+    "as_of": "2026-12-25T10:00"
+  },
+  "pallets": [
+    {
+      "pallet_id": "PAL-NAR",
+      "sku": "SUGAR-50",
+      "family": "cases",
+      "customer": "Metro Grocers",
+      "customer_class": "standard",
+      "dest": "dc",
+      "height_mm": 1440,
+      "weight_kg": 500,
+      "material": "pet",
+      "width_mm": 12,
+      "vertical": 4,
+      "horizontal": 0,
+      "tension_n": 2500,
+      "seal": "friction",
+      "edge_protectors": false,
+      "broken": 0,
+      "cut": 0,
+      "method": "machine",
+      "strapped_at": "2026-12-25T09:20"
+    }
+  ]
+}

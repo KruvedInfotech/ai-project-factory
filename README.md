@@ -56,3 +56,26 @@ PYTHONPATH=src python3 -m loadfit serve --host 127.0.0.1 --port 8765
 ```
 
 Open `http://127.0.0.1:8765`, then **Pack load**. Full detail is in the [LoadFit README](projects/loadfit/README.md).
+
+### StrapCheck — pallet banding / strapping integrity desk
+
+| | |
+| --- | --- |
+| **Date** | 2026-12-25 |
+| **Intended repo** | `https://github.com/KruvedInfotech/strapcheck` (create this repo, then publish from the staged folder) |
+| **Staged source** | [`projects/strapcheck`](projects/strapcheck/) |
+| **What it is** | Dock-side banding desk. Tension score, restrap, hold a kit, quarantine, or escalate, plus FIFO strap stations. |
+
+**How it works (short):** banding is width × effective straps × tension (steel 1.4, PET 1.0, PP 0.7; hand strap is 0.75; broken and cut straps cut effective count). Cuts, over-height, steel-only material mismatch, and dangerously narrow strap reject. Short straps or a score under required restrap. Missing edges / girth / a legal seal hold. Export dest needs edges and girth even on a dry lane. VIP / hot SKUs / export escalate a reject. FIFO stations fill the desk; overflow waits.
+
+**How to run (from the staged folder):**
+
+```bash
+cd projects/strapcheck
+PYTHONPATH=src python3 -m strapcheck presets
+PYTHONPATH=src python3 -m strapcheck plan examples/dry-ok.json
+PYTHONPATH=src python3 -m strapcheck serve --host 127.0.0.1 --port 8812
+```
+
+Open `http://127.0.0.1:8812`, then **Run plan**. Full detail is in the [StrapCheck README](projects/strapcheck/README.md).
+

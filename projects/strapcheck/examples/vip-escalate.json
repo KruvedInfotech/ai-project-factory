@@ -1,0 +1,30 @@
+{
+  "desk": {
+    "id": "STRAP-A",
+    "preset": "dry_dc",
+    "as_of": "2026-12-25T10:00"
+  },
+  "pallets": [
+    {
+      "pallet_id": "PAL-VIP",
+      "sku": "VIP-CASE",
+      "family": "cases",
+      "customer": "SLA Foods",
+      "customer_class": "sla",
+      "dest": "dc",
+      "height_mm": 1440,
+      "weight_kg": 500,
+      "material": "pet",
+      "width_mm": 16,
+      "vertical": 2,
+      "horizontal": 0,
+      "tension_n": 2000,
+      "seal": "friction",
+      "edge_protectors": false,
+      "broken": 0,
+      "cut": 1,
+      "method": "machine",
+      "strapped_at": "2026-12-25T09:20"
+    }
+  ]
+}
