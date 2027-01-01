@@ -1,0 +1,31 @@
+{
+  "desk": {
+    "id": "PACK-A",
+    "preset": "parcel_bench",
+    "as_of": "2027-01-01T10:00"
+  },
+  "jobs": [
+    {
+      "job_id": "CTN-06",
+      "sku": "GIFT-SET",
+      "family": "cases",
+      "customer": "North VIP",
+      "customer_class": "sla",
+      "dest": "parcel",
+      "box_l_mm": 400,
+      "box_w_mm": 300,
+      "box_h_mm": 250,
+      "cargo_l_mm": 360,
+      "cargo_w_mm": 270,
+      "cargo_h_mm": 210,
+      "weight_kg": 4.2,
+      "material": "peanuts",
+      "moisture": "dry",
+      "ispm15": false,
+      "hazmat": false,
+      "stations": 1,
+      "arrived_at": "2027-01-01T09:20",
+      "disposition": "open"
+    }
+  ]
+}

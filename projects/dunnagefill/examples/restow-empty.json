@@ -1,0 +1,31 @@
+{
+  "desk": {
+    "id": "PACK-A",
+    "preset": "parcel_bench",
+    "as_of": "2027-01-01T10:00"
+  },
+  "jobs": [
+    {
+      "job_id": "CTN-03",
+      "sku": "SOCKS",
+      "family": "cases",
+      "customer": "Metro Grocers",
+      "customer_class": "standard",
+      "dest": "parcel",
+      "box_l_mm": 400,
+      "box_w_mm": 300,
+      "box_h_mm": 250,
+      "cargo_l_mm": 200,
+      "cargo_w_mm": 150,
+      "cargo_h_mm": 100,
+      "weight_kg": 0.8,
+      "material": "auto",
+      "moisture": "dry",
+      "ispm15": false,
+      "hazmat": false,
+      "stations": 1,
+      "arrived_at": "2027-01-01T09:20",
+      "disposition": "open"
+    }
+  ]
+}

@@ -56,3 +56,25 @@ PYTHONPATH=src python3 -m loadfit serve --host 127.0.0.1 --port 8765
 ```
 
 Open `http://127.0.0.1:8765`, then **Pack load**. Full detail is in the [LoadFit README](projects/loadfit/README.md).
+
+### DunnageFill — void-fill / air-pillow / kraft dunnage planner
+
+| | |
+| --- | --- |
+| **Date** | 2027-01-01 |
+| **Intended repo** | `https://github.com/KruvedInfotech/dunnagefill` (create this repo, then publish from the staged folder) |
+| **Staged source** | [`projects/dunnagefill`](projects/dunnagefill/) |
+| **What it is** | Pack-bench and trailer void-fill desk. Pillows, kraft, honeycomb, bags, or blocking; restow, refill, quarantine, or escalate, plus FIFO fill stations. |
+
+**How it works (short):** void is the cargo box minus the cargo cube (or named end / side / top gaps). Under the skip ratio ships with no fill; over the lane max on a carton restows. Peanuts are banned. Food-grade takes kraft. Glass cannot ride shifting pillows. Liquids and steel need bags or blocking. Wet paper wraps first. Export lumber needs ISPM-15. Cover must reach 85%. VIP / hazmat / ocean escalate a reject. FIFO stations fill the desk; overflow waits.
+
+**How to run (from the staged folder):**
+
+```bash
+cd projects/dunnagefill
+PYTHONPATH=src python3 -m dunnagefill presets
+PYTHONPATH=src python3 -m dunnagefill plan examples/parcel-ok.json
+PYTHONPATH=src python3 -m dunnagefill serve --host 127.0.0.1 --port 8813
+```
+
+Open `http://127.0.0.1:8813`, then **Run plan**. Full detail is in the [DunnageFill README](projects/dunnagefill/README.md).

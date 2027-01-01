@@ -1,0 +1,31 @@
+{
+  "desk": {
+    "id": "YARD-2",
+    "preset": "ocean_box",
+    "as_of": "2027-01-01T10:00"
+  },
+  "jobs": [
+    {
+      "job_id": "CNT-01",
+      "sku": "PAL-EXPORT",
+      "family": "cases",
+      "customer": "Metro Grocers",
+      "customer_class": "standard",
+      "dest": "ocean",
+      "box_l_mm": 12032,
+      "box_w_mm": 2352,
+      "box_h_mm": 2393,
+      "cargo_l_mm": 11800,
+      "cargo_w_mm": 2150,
+      "cargo_h_mm": 2200,
+      "weight_kg": 22000,
+      "material": "dunnage_bag",
+      "moisture": "dry",
+      "ispm15": false,
+      "hazmat": false,
+      "stations": 1,
+      "arrived_at": "2027-01-01T09:20",
+      "disposition": "open"
+    }
+  ]
+}

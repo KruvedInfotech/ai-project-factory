@@ -1,0 +1,31 @@
+{
+  "desk": {
+    "id": "YARD-1",
+    "preset": "trailer_ftl",
+    "as_of": "2027-01-01T10:00"
+  },
+  "jobs": [
+    {
+      "job_id": "TRL-05",
+      "sku": "TOTE-OIL",
+      "family": "liquid",
+      "customer": "Metro Grocers",
+      "customer_class": "standard",
+      "dest": "trailer",
+      "box_l_mm": 13600,
+      "box_w_mm": 2480,
+      "box_h_mm": 2700,
+      "cargo_l_mm": 13400,
+      "cargo_w_mm": 2280,
+      "cargo_h_mm": 2500,
+      "weight_kg": 15000,
+      "material": "air_pillow",
+      "moisture": "dry",
+      "ispm15": false,
+      "hazmat": false,
+      "stations": 1,
+      "arrived_at": "2027-01-01T09:20",
+      "disposition": "open"
+    }
+  ]
+}
