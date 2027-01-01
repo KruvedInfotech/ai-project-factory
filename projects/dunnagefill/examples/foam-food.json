@@ -1,0 +1,31 @@
+{
+  "desk": {
+    "id": "PACK-A",
+    "preset": "grocery_dc",
+    "as_of": "2027-01-01T10:00"
+  },
+  "jobs": [
+    {
+      "job_id": "CTN-12",
+      "sku": "OATS-1KG",
+      "family": "food",
+      "customer": "Metro Grocers",
+      "customer_class": "standard",
+      "dest": "dc",
+      "box_l_mm": 500,
+      "box_w_mm": 400,
+      "box_h_mm": 300,
+      "cargo_l_mm": 440,
+      "cargo_w_mm": 350,
+      "cargo_h_mm": 250,
+      "weight_kg": 12.0,
+      "material": "foam",
+      "moisture": "dry",
+      "ispm15": false,
+      "hazmat": false,
+      "stations": 1,
+      "arrived_at": "2027-01-01T09:20",
+      "disposition": "open"
+    }
+  ]
+}

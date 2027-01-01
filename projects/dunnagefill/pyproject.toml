@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dunnagefill"
+version = "0.1.0"
+description = "Void-fill planner: air pillows, kraft, honeycomb, dunnage bags, and blocking."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Kruved Infotech" }]
+keywords = ["logistics", "warehouse", "dunnage", "void-fill", "packaging"]
+dependencies = []
+
+[project.scripts]
+dunnagefill = "dunnagefill.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+dunnagefill = ["static/*"]

@@ -1,0 +1,31 @@
+{
+  "desk": {
+    "id": "PACK-A",
+    "preset": "export_box",
+    "as_of": "2027-01-01T10:00"
+  },
+  "jobs": [
+    {
+      "job_id": "CTN-22",
+      "sku": "PARTS-KIT",
+      "family": "cases",
+      "customer": "Metro Grocers",
+      "customer_class": "standard",
+      "dest": "export",
+      "box_l_mm": 600,
+      "box_w_mm": 400,
+      "box_h_mm": 400,
+      "cargo_l_mm": 540,
+      "cargo_w_mm": 360,
+      "cargo_h_mm": 340,
+      "weight_kg": 22.0,
+      "material": "blocking",
+      "moisture": "dry",
+      "ispm15": false,
+      "hazmat": false,
+      "stations": 1,
+      "arrived_at": "2027-01-01T09:20",
+      "disposition": "open"
+    }
+  ]
+}
